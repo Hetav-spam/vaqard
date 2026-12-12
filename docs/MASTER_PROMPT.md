@@ -1,6 +1,6 @@
 # Master prompt (owner's brief)
 
-<!-- doc-log:updated -->_Last updated 2026-12-07 03:35 IST. Dated history in the Log at the end._<!-- /doc-log:updated -->
+<!-- doc-log:updated -->_Last updated 2026-12-13 02:31 IST. Dated history in the Log at the end._<!-- /doc-log:updated -->
 
 **Update 6 Dec 2026 (owner):** Kavach is now a commercial product of **Harkeswanen**, no longer the 2AM Coders hackathon entry.
 
@@ -28,8 +28,8 @@ Source: team dashboard + submitted deck (`Kavach_NUC-09_2AM_Coders.pdf`) + IMS f
 <!-- doc-log:start -->
 ## Log
 
+- 2026-12-13 02:31 IST · Search: permission check before the cache, bounded TTL, faster RAG under load (#58)
 - 2026-12-07 03:35 IST · Docs: time-stamp every md, production-readiness audit, next features
 - 2026-12-06 21:10 IST · Rebrand: Kavach is a product of Harkeswanen
-- 2026-12-05 03:43 IST · CI: CodeQL without upload (no code scanning on this private repo); fail on findings
 - 2026-12-05 02:18 IST · Kavach v1: encrypted document vault with OCR search (#1)
 <!-- /doc-log:end -->
