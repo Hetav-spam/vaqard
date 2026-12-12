@@ -23,6 +23,7 @@ APP_IMAGE=${VAQARD_IMAGE:-vaqard:local}
 AGENT_IMAGE=${AGENT_IMAGE:-vaqard-cell-agent:local}
 start=$(date +%s)
 SCRATCH=$(mktemp -d)
+chmod 755 "$SCRATCH"   # mktemp -d is 700 (root only): the containers run as uid 10001
 trap 'rm -rf "$SCRATCH"' EXIT
 mkdir "$SCRATCH/data" && chmod 777 "$SCRATCH/data"
 
