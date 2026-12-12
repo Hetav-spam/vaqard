@@ -18,7 +18,7 @@ from . import auth, backups, credits, hours
 from .core import company, log_event, subscription
 from .db import (aware, companies, contacts, credit_ledger, invoices, leads, lifecycle_events, notifications, orders,
                  server_sessions, servers, staff, staff_audit, subscriptions, utcnow)
-from .pricing import PLANS, band_for_country, monthly_subtotal, to_inr
+from .pricing import PLANS, monthly_subtotal, to_inr
 from .web import Ctx, client_ip, ctx, limit, page, require_csrf, set_cookie
 
 router = APIRouter(prefix="/staff")
@@ -136,13 +136,13 @@ def logout(request: Request, c: C) -> Response:
 
 def _company_mrr(r) -> int:  # noqa: ANN001
     """Monthly ex-GST in paise (USD companies converted at FX); r has plan, seats, cycle, always_on, country, currency."""
-    m = monthly_subtotal(PLANS[r.plan], r.seats, r.cycle, r.always_on, r.currency, band_for_country(r.country)[0])
+    m = monthly_subtotal(PLANS[r.plan], r.seats, r.cycle, r.always_on, r.currency, r.band)
     return to_inr(m, r.currency)
 
 
 def _mrr(conn) -> tuple[int, Counter]:  # noqa: ANN001
     total, by_plan = 0, Counter()
-    for r in conn.execute(select(subscriptions, companies.c.country, companies.c.currency)
+    for r in conn.execute(select(subscriptions, companies.c.band, companies.c.currency)
                           .join(companies, companies.c.id == subscriptions.c.company_id)
                           .where(subscriptions.c.stage.in_(("active", "grace", "read_only")))):
         m = _company_mrr(r)

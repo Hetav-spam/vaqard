@@ -1,6 +1,6 @@
 # Architecture
 
-<!-- doc-log:updated -->_Last updated 2026-12-07 03:35 IST. Dated history in the Log at the end._<!-- /doc-log:updated -->
+<!-- doc-log:updated -->_Last updated 2026-12-13 02:31 IST. Dated history in the Log at the end._<!-- /doc-log:updated -->
 
 Vaqard (formerly Kavach): one install per company, on that company's own server (ADR-0005). Decisions and their reasons
 are in [adr/](adr/README.md); the repo layout is in [MONOREPO_LAYOUT.md](MONOREPO_LAYOUT.md). Diagrams (flow, sequence,
@@ -77,11 +77,11 @@ are encrypted on the company server before upload. Still to come: [FUTURE_UPDATE
 <!-- doc-log:start -->
 ## Log
 
+- 2026-12-13 02:31 IST · Search: permission check before the cache, bounded TTL, faster RAG under load (#58)
 - 2026-12-07 03:35 IST · Docs: time-stamp every md, production-readiness audit, next features
 - 2026-12-07 03:08 IST · Docs: follow-up for PRs 28, 30 and 31 (control plane, passphrase kit)
 - 2026-12-07 03:07 IST · Rename code identifiers to Vaqard (package, settings, workspace packages, image, service)
 - 2026-12-06 23:32 IST · Control plane: pay-first provisioning, scale-to-zero wake gate, renewal lifecycle, staff console
 - 2026-12-06 23:09 IST · Docs: full project doc set for Vaqard (ADRs, data map, OWASP review, owner guide, roadmap, pricing, runbooks)
-- 2026-12-05 03:43 IST · CI: CodeQL without upload (no code scanning on this private repo); fail on findings
 - 2026-12-05 02:18 IST · Kavach v1: encrypted document vault with OCR search (#1)
 <!-- /doc-log:end -->

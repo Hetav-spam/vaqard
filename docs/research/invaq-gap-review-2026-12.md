@@ -1,6 +1,6 @@
 # Kavach vs Invaq: production gap review (4 Dec 2026)
 
-<!-- doc-log:updated -->_Last updated 2026-12-07 03:35 IST. Dated history in the Log at the end._<!-- /doc-log:updated -->
+<!-- doc-log:updated -->_Last updated 2026-12-13 02:31 IST. Dated history in the Log at the end._<!-- /doc-log:updated -->
 
 Owner feedback (4 Dec, 21:56 UTC): "We don't have to build a prototype, we need to build the actual production
 application" and "you haven't gone through Invaq's repo thoroughly". This file compares Kavach with the Invaq repo
@@ -52,6 +52,7 @@ Invaq encrypts fields; Kavach encrypts whole files. Both stay.
 <!-- doc-log:start -->
 ## Log
 
+- 2026-12-13 02:31 IST · Search: permission check before the cache, bounded TTL, faster RAG under load (#58)
 - 2026-12-07 03:35 IST · Docs: time-stamp every md, production-readiness audit, next features
-- 2026-12-05 03:43 IST · CI: CodeQL without upload (no code scanning on this private repo); fail on findings
+- 2026-12-05 03:39 IST · Production accounts, demo-only mode, Invaq CI safety nets
 <!-- /doc-log:end -->

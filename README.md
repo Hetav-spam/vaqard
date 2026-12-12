@@ -575,7 +575,7 @@ encrypted backups. It never holds documents, OCR text or keys. Runbook: [docs/ru
 ```bash
 # API (Python 3.12+, Tesseract: brew install tesseract / apt install tesseract-ocr)
 
-<!-- doc-log:updated -->_Last updated 2026-12-07 03:35 IST. Dated history in the Log at the end._<!-- /doc-log:updated -->
+<!-- doc-log:updated -->_Last updated 2026-12-13 02:31 IST. Dated history in the Log at the end._<!-- /doc-log:updated -->
 
 cd apps/api && python3 -m venv .venv && . .venv/bin/activate && pip install -r requirements-dev.txt
 python scripts/init_secrets.py && uvicorn vaqard.asgi:app --reload --port 8000
@@ -625,6 +625,7 @@ fictional.
 <!-- doc-log:start -->
 ## Log
 
+- 2026-12-13 02:31 IST · Search: permission check before the cache, bounded TTL, faster RAG under load (#58)
 - 2026-12-07 03:35 IST · Docs: time-stamp every md, production-readiness audit, next features
 - 2026-12-07 03:28 IST · Point repo URLs at Hetav-spam/vaqard after the repo rename
 - 2026-12-07 03:08 IST · Docs: follow-up for PRs 28, 30 and 31 (control plane, passphrase kit)
@@ -641,7 +642,6 @@ fictional.
 - 2026-12-05 12:48 IST · Load-aware search: Haystack RAG + Upstash cache under high load, LLM guard harness (#18)
 - 2026-12-05 07:18 IST · Email sign-in codes, website polish, installable app (#15)
 - 2026-12-05 05:52 IST · Deploy kit for kavach.vaquah.in; setup code; prices hidden; new README (#14)
-- 2026-12-05 03:43 IST · CI: CodeQL without upload (no code scanning on this private repo); fail on findings
 - 2026-12-05 02:28 IST · AI provider switch: Gemini for the product, Ollama kept for the finale
 - 2026-12-05 02:18 IST · Kavach v1: encrypted document vault with OCR search (#1)
 - 2026-12-05 01:14 IST · Initial commit

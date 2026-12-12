@@ -1,6 +1,7 @@
 """Shared web plumbing: the context object, templates, cookies, client IP, CSRF checks."""
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -41,6 +42,7 @@ class Ctx:
     signer: Signer
     rl: auth.RateLimit = field(default_factory=auth.RateLimit)
     http: httpx.Client = field(default_factory=httpx.Client)  # outbound calls (Google sign-in)
+    geo: Callable[[str], str | None] = lambda ip: None  # buyer IP -> country (geo.Geo in production)
 
 
 def ctx(request: Request) -> Ctx:

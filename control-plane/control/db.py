@@ -35,7 +35,10 @@ companies = Table(
     Column("name", String(200), nullable=False),
     Column("gstin", String(15), nullable=False, default=""),
     Column("state", String(2), nullable=False),            # GST place of supply
-    Column("country", String(2), nullable=False, default="IN", server_default="IN"),  # ISO code: price band
+    Column("country", String(2), nullable=False, default="IN", server_default="IN"),  # ISO code: tax, invoices
+    # Price band fixed at sign-up: the pricier of the country's band and the buyer's connection country (Invaq rule)
+    Column("band", String(1), nullable=False, default="D", server_default="D"),
+    Column("ip_country", String(2), nullable=False, default="", server_default=""),  # connection country at sign-up
     Column("currency", String(3), nullable=False, default="INR", server_default="INR"),  # INR in India, else USD
     Column("address", Text, nullable=False, default=""),
     Column("status", String(20), nullable=False),          # pending_payment | provisioning | live | deleted
@@ -324,6 +327,8 @@ def connect(url: str) -> Engine:
 ADDED_COLUMNS = [
     ("companies", "country VARCHAR(2) NOT NULL DEFAULT 'IN'"),
     ("companies", "currency VARCHAR(3) NOT NULL DEFAULT 'INR'"),
+    ("companies", "band VARCHAR(1) NOT NULL DEFAULT 'D'"),
+    ("companies", "ip_country VARCHAR(2) NOT NULL DEFAULT ''"),
     ("orders", "currency VARCHAR(3) NOT NULL DEFAULT 'INR'"),
     ("invoices", "currency VARCHAR(3) NOT NULL DEFAULT 'INR'"),
 ]

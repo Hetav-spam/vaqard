@@ -78,10 +78,8 @@ const priced = (p: (typeof PRICING.plans)[number], m: PriceKey, y: PriceKey, tag
   }
   return `<${tag}${attrs} data-monthly="${rupees(p[m])}" data-yearly="${rupees(p[y])}" data-bands='${JSON.stringify(bands)}'>${rupees(p[m])}</${tag}>`;
 };
-const regionPicker = () =>
-  `<label class="kv-region">Prices for <select data-region aria-label="Prices for region"><option value="IN">India (₹)</option>${(Object.keys(BANDS) as Band[])
-    .map((b) => `<option value="${b}">${BANDS[b].label} ($)</option>`)
-    .join("")}<option value="A">Anywhere else ($)</option></select></label>`;
+// Not a choice, as Invaq: the billing server names the visitor's region from their connection (client.ts).
+const regionNote = () => `<p class="kv-region">Prices for <span data-region-label>India (₹)</span></p>`;
 
 const planCards = (compact: boolean) =>
   `<div class="kv-plans">${PRICING.plans
@@ -237,7 +235,7 @@ function pricing(): SitePage {
   const body = `
 ${innerHero("Pricing", "One private server per company.", "Each company gets its own server, its own master key and its own backups. One base price per plan plus each extra employee, excluding taxes.", undefined,
   `<a class="kv-btn kv-btn--lg kv-btn--on-brand" href="/contact" data-exp="pricing_cta" data-exp-b="Get a quote for your team">Talk to sales</a>`)}
-${section(`${PRICING.published ? `<div class="kv-billing" role="group" aria-label="Billing period"><button type="button" class="kv-billing-opt" aria-pressed="true" data-billing="monthly">Monthly</button><button type="button" class="kv-billing-opt" aria-pressed="false" data-billing="yearly">Yearly <span class="kv-billing-off">Up to ${maxYearlyOff()}% off</span></button></div>${regionPicker()}` : ""}
+${section(`${PRICING.published ? `<div class="kv-billing" role="group" aria-label="Billing period"><button type="button" class="kv-billing-opt" aria-pressed="true" data-billing="monthly">Monthly</button><button type="button" class="kv-billing-opt" aria-pressed="false" data-billing="yearly">Yearly <span class="kv-billing-off">Up to ${maxYearlyOff()}% off</span></button></div>${regionNote()}` : ""}
 ${planCards(false)}
 <p class="kv-section-foot">${PRICING.published ? "Prices exclude taxes (GST in India). Yearly prices are per month, billed yearly. Outside India prices are in US dollars by region. Each plan's base price covers its first employees and the server; you pay only for employees above that. Private Cloud, in your own cloud or data centre, is quoted." : "Prices are published once the plans are final."}</p>`, "tint")}
 ${section(`${head("Compare", "What each plan includes.")}<div class="kv-tablewrap"><table class="kv-matrix"><thead><tr><th scope="col">Plan</th>${PRICING.plans.map((p) => `<th scope="col">${p.name}</th>`).join("")}</tr></thead><tbody>${rows.map(([w, ...c]) => `<tr><th scope="row">${w}</th>${c.map((x) => `<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`)}

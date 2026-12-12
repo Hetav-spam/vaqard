@@ -1,6 +1,6 @@
 # Launch checklist: everything before Kavach goes to a paying company
 
-<!-- doc-log:updated -->_Last updated 2026-12-10 14:57 IST. Dated history in the Log at the end._<!-- /doc-log:updated -->
+<!-- doc-log:updated -->_Last updated 2026-12-13 02:37 IST. Dated history in the Log at the end._<!-- /doc-log:updated -->
 
 Owner rule (from Invaq): every PR that creates something to do before production adds it here; tick an item only when
 it is done and verified. The finale (5 Dec) has its own list: [FINALE_CHECKLIST.md](FINALE_CHECKLIST.md).
@@ -91,6 +91,7 @@ Model (owner, 4 Dec): **one install per company**, priced for ≥ 50% profit aft
 - [x] Owner approved the 6 Dec prices (21:47) and added Starter for under 50 (₹169/₹149 + ₹2,199, at least 10 billed); the 50–200 plan is now Basic (key `starter` kept)
 - [x] Owner approved the 10 Dec redesign: one rule for every plan (base price for the first employees + a price per extra employee), ranges 10–49 / 50–149 / 150–499 / 500–1,499 / 1,500–10,000, yearly 10–18% off (docs/PRICING.md)
 - [ ] Country price bands (A/B/C/D, USD outside India): enable Razorpay international payments and USD on the account, then set `CP_INTERNATIONAL=1` in control.env and run one small USD payment + refund
+- [ ] Buyer country from IP: after deploying the billing server, check `https://cp.vaqard.vaquah.in/prices/region` answers `{"region": "IN"}` from an Indian connection and band A through a US VPN (the IP database comes with the Docker build; the server log says "IP country database missing" if not). Redeploy now and then to refresh it
 - [x] Website shows the approved plans (Starter, Basic, Business, Enterprise, Enterprise Plus) and flips `PRICING.published` (PR 33)
 - [ ] Website and order form say "billed for at least 50 / 75 / 300 / 1,500 employees" (website done in PR 33, with Starter's 10); seat adds pro-rata, removals at renewal; refund is first purchase only
 - [x] CI private mode built behind repo variables (`CI_MODE`, `LINUX_RUNNER`); off while public
@@ -157,6 +158,8 @@ Model (owner, 4 Dec): **one install per company**, priced for ≥ 50% profit aft
 <!-- doc-log:start -->
 ## Log
 
+- 2026-12-13 02:37 IST · Price band by the buyer's real country, as Invaq
+- 2026-12-13 02:31 IST · Search: permission check before the cache, bounded TTL, faster RAG under load (#58)
 - 2026-12-10 14:57 IST · Sign-up: confirm the buyer's email (code or Google) and tighten rate limits (#53)
 - 2026-12-10 12:44 IST · Country price bands as Invaq: A/B/C/D, USD outside India behind CP_INTERNATIONAL
 - 2026-12-10 12:29 IST · Pricing: website, docs and costing for the one-rule plans
@@ -197,5 +200,5 @@ Model (owner, 4 Dec): **one install per company**, priced for ≥ 50% profit aft
 - 2026-12-05 05:52 IST · Deploy kit for kavach.vaquah.in; setup code; prices hidden; new README (#14)
 - 2026-12-05 05:42 IST · Armour design, guide and public website (#12)
 - 2026-12-05 04:14 IST · Pricing for one install per company at >= 50% profit after its own server
-- 2026-12-05 03:43 IST · CI: CodeQL without upload (no code scanning on this private repo); fail on findings
+- 2026-12-05 03:39 IST · Production accounts, demo-only mode, Invaq CI safety nets
 <!-- /doc-log:end -->
