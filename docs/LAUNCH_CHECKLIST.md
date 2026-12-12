@@ -19,7 +19,7 @@ Model (owner, 4 Dec): **one install per company**, priced for ≥ 50% profit aft
 - [ ] Turn on `email_invites` per install: set `VAQARD_PUBLIC_URL` (the install's https address) and SMTP
 - [x] Upload-request email (`email_invites`): the employee's active accounts with an email get the request and a link to Upload (`test_ops.py`)
 - [ ] Support inbox: create the Harkeswanen support and sales mailboxes, set `VAQARD_SUPPORT_EMAIL` / `VAQARD_SALES_EMAIL`, turn on `support` (every install) and `contact_sales` (the website install only)
-- [ ] GlitchTip: stand it up (production plan thread), create one project per install, set `VAQARD_SENTRY_DSN`, turn on `error_reports`; add an uptime monitor on `https://<install>/api/health/ready` (13 Dec: GlitchTip runs at errors.vaqard.vaquah.in; vaqard.vaquah.in reports to it, test event received; billing server after PR 60; uptime monitor still open)
+- [ ] GlitchTip: stand it up (production plan thread), create one project per install, set `VAQARD_SENTRY_DSN`, turn on `error_reports`; add an uptime monitor on `https://<install>/api/health/ready` (13 Dec: GlitchTip runs at errors.vaqard.vaquah.in; vaqard.vaquah.in reports to it, test event received; billing server reports too since 13 Dec 04:20 IST, test event sent; uptime monitor still open)
 - [ ] Decide `analytics` (usage tracking) per customer and mention it in their DPA; `experiments` only on the website install
 - [ ] Data requests: legal review of the erasure wording and of which HR records must be kept despite a request (payroll, tax)
 - [ ] Merge the per-form caps in `quota.py` with PR 25's rate limiter once both are on main
@@ -79,6 +79,8 @@ Model (owner, 4 Dec): **one install per company**, priced for ≥ 50% profit aft
 - [ ] Oracle Pay As You Go tenancy: compartment `vaqard-companies`, VCN/subnet (80/443 only), OCI DNS zone `vault.vaqard.vaquah.in` delegated from Hostinger by NS records, provisioner user with the least-privilege policy (runbook control-plane.md §1)
 - [ ] Measure VM wake time on Oracle Mumbai (target < 60 s) and confirm whether reserved public IPs are billed
 - [ ] Control-plane server: deploy compose (web, worker, PostgreSQL, GlitchTip, Caddy), signing key backed up offline, first staff owner with TOTP, nightly encrypted `pg_dump` to Object Storage (Hyderabad) + restore drill
+- [x] Billing server nightly backup on (timer 02:00 IST), first backup uploaded and restore drill passed (13 Dec, 5 s)
+- [x] App backup upload link replaced after it showed in the server log (old link deleted, 13 Dec); logs no longer print it
 - [ ] Billing server backup: copy `control-plane/deploy/secrets/backup_key` to the encrypted USB with the signing key (lost key = unreadable backups)
 - [ ] GHCR images published by tagging a release (`release-images.yml`, arm64); packages:read token for company servers
 - [ ] Seller details for GST invoices (legal name, GSTIN, state code, address); SAC 998315 checked by the accountant
@@ -125,7 +127,12 @@ Model (owner, 4 Dec): **one install per company**, priced for ≥ 50% profit aft
 - [x] Auto-deploy on merge built: `.github/workflows/deploy.yml` + `deploy/vaqard-deploy.sh` (forced-command key on the runner, health check after)
 - [x] Auto-deploy on (8 Dec): key bound on the server, test deploy of 38673a4 passed, site shows Vaqard
 - [x] Staging setup documented: `deploy/staging.env.example`, [runbooks/staging.md](runbooks/staging.md)
-- [ ] Staging server: second Oracle VM + `staging.vaqard` A record at Hostinger, then ZAP full scan against it
+- [x] ZAP full scan against a staging install (13 Dec 2026, temporary Oracle VM, demo data only): website
+  83 URLs and API 167 endpoints signed out, 0 failures; signed-in API scan as HR: see the scan record
+  ([security/ZAP_SCAN_2026-12-13.md](security/ZAP_SCAN_2026-12-13.md)). Warnings to close below
+- [ ] ZAP warnings: CSP still allows inline styles; add `Cross-Origin-Resource-Policy: same-origin`; drop the
+  `Via` header Caddy adds (proxy disclosure); 404 pages answer HTML for API paths
+- [ ] Permanent staging server (`staging.vaqard` A record) before the outside VAPT firm starts
 - [ ] External security test (VAPT) by an outside firm against staging (owner picks a CERT-In empanelled firm)
 
 - [x] RAG cache moved from Upstash to the install's own Redis container (private network, password in `secrets/redis_password`, encrypted values)
