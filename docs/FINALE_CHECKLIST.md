@@ -1,6 +1,6 @@
 # Finale checklist
 
-<!-- doc-log:updated -->_Last updated 2026-12-07 03:35 IST. Dated history in the Log at the end._<!-- /doc-log:updated -->
+<!-- doc-log:updated -->_Last updated 2026-12-13 02:31 IST. Dated history in the Log at the end._<!-- /doc-log:updated -->
 
 Owner rule (from Invaq): every change that creates something to do before the event adds it here; tick only when done and verified.
 
@@ -45,13 +45,13 @@ Owner rule (from Invaq): every change that creates something to do before the ev
 <!-- doc-log:start -->
 ## Log
 
+- 2026-12-13 02:31 IST · Search: permission check before the cache, bounded TTL, faster RAG under load (#58)
 - 2026-12-07 03:35 IST · Docs: time-stamp every md, production-readiness audit, next features
 - 2026-12-07 03:07 IST · Rename code identifiers to Vaqard (package, settings, workspace packages, image, service)
 - 2026-12-05 13:10 IST · Final-round change: role-based access with a per-access audit log
 - 2026-12-05 12:58 IST · Docs: finale pitch pack (deck v4, pitch guide, demo video) (#17)
 - 2026-12-05 12:48 IST · Load-aware search: Haystack RAG + Upstash cache under high load, LLM guard harness (#18)
 - 2026-12-05 05:42 IST · Armour design, guide and public website (#12)
-- 2026-12-05 03:43 IST · CI: CodeQL without upload (no code scanning on this private repo); fail on findings
 - 2026-12-05 02:50 IST · Finale extras behind flags: live security proofs, who opened my file, Aadhaar/PAN masking
 - 2026-12-05 02:30 IST · docs: deck v2 with post-quantum notes, owner answers
 - 2026-12-05 02:28 IST · AI provider switch: Gemini for the product, Ollama kept for the finale
