@@ -8,6 +8,7 @@ from .cloud import Cloud, OracleCloud
 from .config import Settings, load
 from .db import connect, migrate
 from .gateway import Razorpay
+from .geo import Geo
 from .mailer import SmtpMailer
 from .signing import Signer
 from .web import Ctx
@@ -35,5 +36,6 @@ def build(role: str) -> Ctx:
     engine = connect(s.database_url)
     migrate(engine)
     return Ctx(s=s, engine=engine, gw=Razorpay(s.razorpay_key_id, s.razorpay_key_secret, s.razorpay_webhook_secret),
-               cloud=LazyCloud(s), mailer=SmtpMailer(s), signer=Signer.from_file(s.signing_key_file))
+               cloud=LazyCloud(s), mailer=SmtpMailer(s), signer=Signer.from_file(s.signing_key_file),
+               geo=Geo(s.geoip_db))
 

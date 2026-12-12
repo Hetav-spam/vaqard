@@ -78,6 +78,7 @@ class Settings:
     # USD checkout for companies outside India (country price bands). Off until Razorpay international payments are
     # enabled on the account; until then those companies see "payments open soon".
     international: bool = False
+    geoip_db: str = "/srv/geo/user-country.mmdb"  # buyer country from IP (geo.py), filled in the Docker build
     alert_email: str = ""           # Harkeswanen ops inbox: stuck provisioning, failed deletions
     staff_ip_allow: tuple[str, ...] = field(default_factory=tuple)  # optional allow-list for /staff
 
@@ -152,6 +153,7 @@ def load(env: dict[str, str] | None = None) -> Settings:
         ollama_api_key=e.get("CP_OLLAMA_API_KEY", ""),
         cell_features=g("CP_CELL_FEATURES", Settings.cell_features),
         international=g("CP_INTERNATIONAL") == "1",
+        geoip_db=g("CP_GEOIP_DB", Settings.geoip_db),
         alert_email=g("CP_ALERT_EMAIL"),
         staff_ip_allow=tuple(x.strip() for x in g("CP_STAFF_IP_ALLOW").split(",") if x.strip()),
     )

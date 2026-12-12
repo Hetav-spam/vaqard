@@ -17,7 +17,8 @@ server and handed to you once; {{ s.seller_name }} never holds it. Prices exclud
   {% endfor %}
   </div>
   <p class="note">Each plan's base price covers its first employees; you pay only for employees above that. Prices shown are
-  for India; companies elsewhere pay in US dollars at their country's price (see the pricing page).</p>
+  for India; companies elsewhere pay in US dollars at their country's price (see the pricing page). The price follows both
+  your company's country and the country you are connecting from, whichever is higher; checkout shows the final amount.</p>
   <div class="row">
     <div><label for="seats">Employees</label><input id="seats" name="seats" type="number" min="1" max="10000" value="{{ form.seats or '' }}" required></div>
     <div><label for="cycle">Billing</label><select id="cycle" name="cycle">

@@ -20,8 +20,8 @@ from .core import EMAIL, GSTIN, add_months, company, emails, fy, log_event, subs
 from .db import (aware, companies, contacts, invoices, next_counter, orders, servers, subscriptions, utcnow)
 from .gateway import GatewayError, Razorpay
 from .mailer import Mailer, notify
-from .pricing import (COUNTRY, CREDIT_PACKS, MONTHS, OUTSIDE_INDIA, PLANS, STATES, Plan, band_for_country, billable_seats,
-                      check_seats, money, pack_price, period_subtotal, plan_price, prorate, rupees, tax)
+from .pricing import (COUNTRY, CREDIT_PACKS, MONTHS, OUTSIDE_INDIA, PLANS, STATES, Plan, billable_seats, check_seats,
+                      checkout_band, money, pack_price, period_subtotal, plan_price, prorate, rupees, tax)
 
 IST = ZoneInfo("Asia/Kolkata")
 RESTORE_AFTER = timedelta(days=30)  # renewing after the server was stopped starts a fresh period from payment day
@@ -47,9 +47,9 @@ def _plan(key: str) -> Plan:
 
 
 def currency_band(conn: Connection, company_id: str) -> tuple[str, str]:
-    """The company's currency and price band (India: INR, band D; elsewhere USD at its country's band)."""
+    """The company's currency and the price band fixed at sign-up."""
     c = company(conn, company_id)
-    return c.currency, band_for_country(c.country)[0]
+    return c.currency, c.band
 
 
 def _order(conn: Connection, s: Settings, gw: Razorpay, company_id: str, kind: str, payload: dict,
@@ -69,8 +69,9 @@ def _order(conn: Connection, s: Settings, gw: Razorpay, company_id: str, kind: s
 
 # -- sign-up -------------------------------------------------------------------------------------------------------
 
-def start_signup(engine: Engine, s: Settings, gw: Razorpay, f: dict) -> Checkout:
-    """f: company, name, email, phone, state, gstin, address, plan, seats, cycle, always_on, office_hours."""
+def start_signup(engine: Engine, s: Settings, gw: Razorpay, f: dict, ip_country: str | None = None) -> Checkout:
+    """f: company, name, email, phone, state, country, gstin, address, plan, seats, cycle, always_on, office_hours.
+    ip_country: the country the buyer connects from (None when unknown: band A)."""
     plan = _plan(f.get("plan", ""))
     try:
         seats = int(f.get("seats", 0))
@@ -96,7 +97,8 @@ def start_signup(engine: Engine, s: Settings, gw: Razorpay, f: dict) -> Checkout
     country = "IN" if state != OUTSIDE_INDIA else str(f.get("country", "")).strip().upper()
     if not COUNTRY.match(country) or (state == OUTSIDE_INDIA and country == "IN"):
         raise BillingError("Choose your country")
-    band, currency = band_for_country(country)
+    ip_country = ip_country if ip_country and COUNTRY.match(ip_country) else ""
+    band, currency = checkout_band(country, ip_country)
     if currency != "INR" and not s.international:
         raise BillingError("Online payment from outside India opens soon. Please contact sales for now.")
     gstin = str(f.get("gstin", "")).strip().upper()
@@ -117,6 +119,7 @@ def start_signup(engine: Engine, s: Settings, gw: Razorpay, f: dict) -> Checkout
     with engine.begin() as conn:
         conn.execute(companies.insert().values(
             id=cid, slug=unique_slug(conn, name), name=name, gstin=gstin, state=state, country=country, currency=currency,
+            band=band, ip_country=ip_country,
             address=str(f.get("address", ""))[:500], status="pending_payment", office_hours=oh,
             office_hours_set_at=now, cloud_ai=False, crash_reports=True, created_at=now))
         for kind in ("owner", "billing"):

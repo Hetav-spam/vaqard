@@ -45,6 +45,17 @@ def signing_key(c: C) -> Response:
     return Response(c.signer.public_pem(), media_type="application/x-pem-file")
 
 
+@router.get("/prices/region")
+def price_region(request: Request, c: C) -> Response:
+    """The website's price region for this visitor, from their connection (IN, else band A-D; unknown is A).
+    Public and cacheable per visitor; the website shows these prices, checkout charges by the same rule."""
+    limit(request, c, "region", 60, 60)
+    cc = c.geo(client_ip(request))
+    region = "IN" if cc == "IN" else band_for_country(cc or "XX")[0]
+    return JSONResponse({"region": region}, headers={"Access-Control-Allow-Origin": "*",
+                                                      "Cache-Control": "private, max-age=3600"})
+
+
 # -- sign-up -------------------------------------------------------------------------------------------------------
 
 @router.get("/signup")
@@ -84,7 +95,7 @@ async def signup(request: Request, c: C) -> Response:
     if form.get("terms") != "on":
         return page(request, "signup.html", 400, form=f, error="Please accept the terms and privacy policy")
     try:
-        co = billing.start_signup(c.engine, c.s, c.gw, f)
+        co = billing.start_signup(c.engine, c.s, c.gw, f, c.geo(client_ip(request)))
     except BillingError as exc:
         return page(request, "signup.html", 400, form=f, error=str(exc))
     return _checkout_page(request, c, co, "Pay to create your vault")
@@ -251,7 +262,7 @@ def billing_page(request: Request, c: C, msg: str = "", err: str = "") -> Respon
         ap = autopay.current(conn, cid)
         _, next_amount = autopay.renewal_terms(conn, c.s, cid) if sub.period_end else (None, 0)
     plan = PLANS[sub.plan]
-    band = band_for_country(comp.country)[0]
+    band = comp.band
     ok, lock_reason, _ = hours.can_change(aware(comp.office_hours_set_at), aware(comp.office_hours_changed_at),
                                           comp.office_hours_corrected, now)
     day = lifecycle.day_number(sub.period_end, now) if sub.period_end else None

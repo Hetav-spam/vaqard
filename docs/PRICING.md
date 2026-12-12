@@ -42,8 +42,14 @@ and `BANDS`, `bandPrices` in `apps/web/src/site/content.ts` (tests check both gi
 | D | 1.0 | PK BD LK NP NG KE EG (India pays ₹) | $59 / $0.69 | $89 / $0.59 | $139 / $0.49 | $689 / $0.79 | $2,499 / $0.99 |
 
 Servers cost the same wherever the customer is, and every USD price is at least the India price at ₹88, so every band
-earns at least India's profit (A to C much more). The website picks the band from the visitor's time zone and language
-and offers a region picker. **USD checkout is off** (`CP_INTERNATIONAL`) until Razorpay international payments are
+earns at least India's profit (A to C much more). **The buyer does not choose the band** (as Invaq, owner 13 Dec):
+checkout charges the pricier of the company country's band and the band of the country the buyer connects from, so
+neither picking India nor a VPN alone lowers the price; an unknown connection country counts as band A, and on a tie
+the company country decides (India pays rupees). The band is stored on the company at sign-up and every renewal,
+upgrade and pack uses it. The billing server reads the connection country from a local IP database (sapics
+ip-location-db `user-country`, public domain, fetched in the Docker build: `control/geo.py`), because it has no
+Cloudflare in front. The website has no region picker: it asks the billing server (`/prices/region`) and shows that
+region's prices, guessing from time zone and language only until the answer arrives. **USD checkout is off** (`CP_INTERNATIONAL`) until Razorpay international payments are
 enabled; until then a company outside India is asked to contact sales. USD orders are invoiced in USD with IGST until
 an LUT is filed; UPI AutoPay is for rupee payments only; staff totals convert USD at ₹88.
 
