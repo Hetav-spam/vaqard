@@ -1,6 +1,6 @@
 # Final-round changes: ready to switch on
 
-<!-- doc-log:updated -->_Last updated 2026-12-13 02:31 IST. Dated history in the Log at the end._<!-- /doc-log:updated -->
+<!-- doc-log:updated -->_Last updated 2026-12-13 03:19 IST. Dated history in the Log at the end._<!-- /doc-log:updated -->
 
 Team-internal. The submitted deck (slide 6) lists the changes the panel is likely to ask for. Each one is already built,
 tested, and **off by default**. Nothing here is claimed in the deck. If the panel asks for one of these, switch it on,
@@ -51,6 +51,7 @@ roughly 30 minutes (schema column + one branch in `visible_clause()` + test).
 <!-- doc-log:start -->
 ## Log
 
+- 2026-12-13 03:19 IST · Price band by the buyer's real country, as Invaq (#59)
 - 2026-12-13 02:31 IST · Search: permission check before the cache, bounded TTL, faster RAG under load (#58)
 - 2026-12-07 03:35 IST · Docs: time-stamp every md, production-readiness audit, next features
 - 2026-12-07 03:07 IST · Rename code identifiers to Vaqard (package, settings, workspace packages, image, service)

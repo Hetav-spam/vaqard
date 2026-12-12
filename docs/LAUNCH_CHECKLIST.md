@@ -159,8 +159,8 @@ Model (owner, 4 Dec): **one install per company**, priced for ≥ 50% profit aft
 <!-- doc-log:start -->
 ## Log
 
-- 2026-12-13 02:37 IST · Price band by the buyer's real country, as Invaq
 - 2026-12-13 03:35 IST · Docs: backups, restore drill and GlitchTip status
+- 2026-12-13 03:19 IST · Price band by the buyer's real country, as Invaq (#59)
 - 2026-12-13 03:16 IST · Billing server: nightly encrypted database backup and restore drill
 - 2026-12-13 02:31 IST · Search: permission check before the cache, bounded TTL, faster RAG under load (#58)
 - 2026-12-10 14:57 IST · Sign-up: confirm the buyer's email (code or Google) and tighten rate limits (#53)
