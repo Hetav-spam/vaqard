@@ -30,5 +30,6 @@ Source: team dashboard + submitted deck (`Kavach_NUC-09_2AM_Coders.pdf`) + IMS f
 
 - 2026-12-07 03:35 IST · Docs: time-stamp every md, production-readiness audit, next features
 - 2026-12-06 21:10 IST · Rebrand: Kavach is a product of Harkeswanen
+- 2026-12-05 03:43 IST · CI: CodeQL without upload (no code scanning on this private repo); fail on findings
 - 2026-12-05 02:18 IST · Kavach v1: encrypted document vault with OCR search (#1)
 <!-- /doc-log:end -->

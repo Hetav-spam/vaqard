@@ -641,6 +641,7 @@ fictional.
 - 2026-12-05 12:48 IST · Load-aware search: Haystack RAG + Upstash cache under high load, LLM guard harness (#18)
 - 2026-12-05 07:18 IST · Email sign-in codes, website polish, installable app (#15)
 - 2026-12-05 05:52 IST · Deploy kit for kavach.vaquah.in; setup code; prices hidden; new README (#14)
+- 2026-12-05 03:43 IST · CI: CodeQL without upload (no code scanning on this private repo); fail on findings
 - 2026-12-05 02:28 IST · AI provider switch: Gemini for the product, Ollama kept for the finale
 - 2026-12-05 02:18 IST · Kavach v1: encrypted document vault with OCR search (#1)
 - 2026-12-05 01:14 IST · Initial commit

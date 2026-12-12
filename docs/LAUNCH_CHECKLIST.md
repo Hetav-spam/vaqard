@@ -197,5 +197,5 @@ Model (owner, 4 Dec): **one install per company**, priced for ≥ 50% profit aft
 - 2026-12-05 05:52 IST · Deploy kit for kavach.vaquah.in; setup code; prices hidden; new README (#14)
 - 2026-12-05 05:42 IST · Armour design, guide and public website (#12)
 - 2026-12-05 04:14 IST · Pricing for one install per company at >= 50% profit after its own server
-- 2026-12-05 03:39 IST · Production accounts, demo-only mode, Invaq CI safety nets
+- 2026-12-05 03:43 IST · CI: CodeQL without upload (no code scanning on this private repo); fail on findings
 <!-- /doc-log:end -->

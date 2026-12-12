@@ -63,7 +63,7 @@ samples). Switching to a local model is one setting: `OLLAMA_URL=http://host.doc
 - 2026-12-07 02:36 IST · No secrets on screen or in logs
 - 2026-12-06 22:46 IST · Vaqard: accept VAQARD_* settings, domain vaqard.vaquah.in, docs renamed
 - 2026-12-05 12:58 IST · Docs: finale pitch pack (deck v4, pitch guide, demo video) (#17)
-- 2026-12-05 03:39 IST · Production accounts, demo-only mode, Invaq CI safety nets
+- 2026-12-05 03:43 IST · CI: CodeQL without upload (no code scanning on this private repo); fail on findings
 - 2026-12-05 02:50 IST · Finale extras behind flags: live security proofs, who opened my file, Aadhaar/PAN masking
 - 2026-12-05 02:18 IST · Kavach v1: encrypted document vault with OCR search (#1)
 <!-- /doc-log:end -->

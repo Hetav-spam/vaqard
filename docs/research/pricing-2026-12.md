@@ -374,5 +374,6 @@ conversion and be ready to drop Starter to ₹29 (42% at 10 companies, 50 seats,
 
 - 2026-12-07 03:35 IST · Docs: time-stamp every md, production-readiness audit, next features
 - 2026-12-05 04:14 IST · Pricing for one install per company at >= 50% profit after its own server
+- 2026-12-05 03:43 IST · CI: CodeQL without upload (no code scanning on this private repo); fail on findings
 - 2026-12-05 02:50 IST · Finale extras behind flags: live security proofs, who opened my file, Aadhaar/PAN masking
 <!-- /doc-log:end -->

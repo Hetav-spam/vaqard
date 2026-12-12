@@ -4,6 +4,7 @@ Gemini and Redis are faked here (no network): embeddings are a bag-of-words hash
 """
 from __future__ import annotations
 
+import dataclasses
 import hashlib
 import json
 
@@ -366,3 +367,141 @@ def test_cache_keys_are_per_install(tmp_path):
     ca, cb = rag_mod.TTLCache(b"a" * 32, client=FakeRedis()), rag_mod.TTLCache(b"b" * 32, client=FakeRedis())
     cb.set("k", {"hits": [], "answer": None}, 60)  # another install's entry on a shared Redis
     assert ca.get("k") is None and cb.get("k") == {"hits": [], "answer": None}
+
+
+# ---- authorisation before the cache, revocation, TTL, speed (thread "Verify secure, fast load-aware search") ---------
+def test_lower_privilege_user_never_gets_admins_cached_results(tmp_path):
+    c = _client(tmp_path)
+    h = _payslips(c)
+    riya = _user(c, h, "riya", "employee", "Operations", "E142")
+    admin = c.get("/api/search?q=payslip salary", headers=h).json()
+    assert sorted(_owners(admin)) == ["E142", "E231"] and admin["cached"] is False
+    assert c.get("/api/search?q=payslip salary", headers=h).json()["cached"] is True  # admin's entry is in the cache
+    r = c.get("/api/search?q=payslip salary", headers=riya).json()
+    assert r["cached"] is False and _owners(r) == ["E142"]  # her own entry, never the admin's
+    rag, db = c.app.state.rag, c.app.state.db
+    me, boss = load_user(db, "riya"), load_user(db, "asha")
+    assert rag._scope_key(me, "payslip salary", rag._allowed_ids(me)) != \
+        rag._scope_key(boss, "payslip salary", rag._allowed_ids(boss))
+
+
+def test_authorisation_is_checked_before_the_cache_is_touched(tmp_path, monkeypatch):
+    c = _client(tmp_path)
+    h = _payslips(c)
+    rag = c.app.state.rag
+    touched = []
+    monkeypatch.setattr(rag.cache, "get", lambda k: touched.append(k))
+    monkeypatch.setattr(rag.cache, "set", lambda *a: touched.append(a))
+    assert c.get("/api/search?q=payslip").status_code == 401  # no session
+    assert c.get("/api/search?q=payslip", headers=_h("not-a-token")).status_code == 401
+    me = load_user(c.app.state.db, "asha")
+    with pytest.raises(PermissionError):
+        rag.search(dataclasses.replace(me, permissions=frozenset()), "payslip")  # a caller that skipped the gate
+    assert touched == []
+
+
+def test_role_downgrade_and_deactivation_stop_cached_results(tmp_path):
+    c = _client(tmp_path)
+    h = _vault(c)
+    _mode(c, h, "always")
+    fin = _user(c, h, "fin", "hr", "Finance")
+    assert _owners(c.get("/api/search?q=relocation bonus", headers=fin).json()) == ["E200"]
+    assert c.get("/api/search?q=relocation bonus", headers=fin).json()["cached"] is True
+
+    assert c.patch("/api/users/fin", headers=h, json={"role": "employee"}).status_code == 200
+    assert c.get("/api/search?q=relocation bonus", headers=fin).status_code == 401  # old session ended at once
+    t = c.post("/api/auth/login", json={"username": "fin", "password": "real-pass-2026-x"}).json()["token"]
+    r = c.get("/api/search?q=relocation bonus", headers=_h(t)).json()
+    assert r["cached"] is False and r["results"] == [] and r["answer"] is None
+
+    assert c.patch("/api/users/fin", headers=h, json={"active": False}).status_code == 200
+    assert c.get("/api/search?q=relocation bonus", headers=_h(t)).status_code == 401
+
+
+def test_reindexed_file_never_serves_an_old_snippet(tmp_path):
+    c = _client(tmp_path)
+    h = _vault(c)
+    _mode(c, h, "always")
+    rag, db = c.app.state.rag, c.app.state.db
+    doc = db.one("SELECT doc_id FROM docs_fts WHERE content LIKE '%Arjun%'")["doc_id"]
+    first = c.get("/api/search?q=relocation bonus", headers=h).json()
+    assert any("Bonus" in x["snippet_html"] for x in first["results"])
+    with db.tx() as tx:
+        tx.execute("UPDATE docs_fts SET content = 'Relocation note, short.' WHERE doc_id = ?", (doc,))
+    rag.index_doc(doc)
+    assert [d.id for d in rag.store.filter_documents({"field": "meta.doc_id", "operator": "==", "value": doc})] \
+        == [f"{doc}:0"]
+    again = c.get("/api/search?q=relocation bonus", headers=h).json()
+    assert again["cached"] is False  # the index changed, so the old entry is unreachable
+    mine = next(x for x in again["results"] if x["document"]["id"] == doc)
+    assert "Bonus paid" not in mine["snippet_html"]
+
+
+def test_every_cache_entry_has_a_bounded_ttl(monkeypatch):
+    monkeypatch.setenv("VAQARD_RAG_CACHE_TTL", "99999999")
+    assert rag_mod.RagConfig.from_env().cache_ttl == rag_mod.MAX_TTL
+    monkeypatch.setenv("VAQARD_RAG_CACHE_TTL", "0")
+    assert rag_mod.RagConfig.from_env().cache_ttl == 10
+    ttls = []
+
+    class FakeRedis:
+        def set(self, k, v, ex=None):
+            ttls.append(ex)
+
+    cache = rag_mod.TTLCache(b"k" * 32, client=FakeRedis())
+    for ttl in (0, -5, 300, 10 ** 9):
+        cache.set("key", {"hits": []}, ttl)
+    assert ttls == [1, 1, 300, rag_mod.MAX_TTL]
+
+
+def test_scoped_store_ranks_exactly_like_haystacks_filter():
+    """The fast role gate must give the same documents and scores as Haystack's own `in` filter."""
+    import random
+
+    from haystack.document_stores.in_memory import InMemoryDocumentStore
+
+    rnd = random.Random(5)
+    words = "salary bonus relocation notice payslip offer letter appraisal leave policy".split()
+    docs = [rag_mod.Document(id=f"d{i % 40}:{i}", content=" ".join(rnd.choice(words) for _ in range(30)),
+                             embedding=_vec(str(i)), meta={"doc_id": f"d{i % 40}"}) for i in range(200)]
+    fast, ref = rag_mod.ScopedStore(embedding_similarity_function="cosine"), \
+        InMemoryDocumentStore(embedding_similarity_function="cosine")
+    fast.write_documents(docs)
+    ref.write_documents(docs)
+    for allowed in ([], ["d1"], [f"d{i}" for i in range(0, 40, 3)], [f"d{i}" for i in range(40)]):
+        f = {"field": "meta.doc_id", "operator": "in", "value": allowed}
+        for a, b in ((fast.bm25_retrieval("salary bonus", f, 15), ref.bm25_retrieval("salary bonus", f, 15)),
+                     (fast.embedding_retrieval(_vec("salary"), f, 15), ref.embedding_retrieval(_vec("salary"), f, 15))):
+            assert [(d.id, round(d.score, 9)) for d in a] == [(d.id, round(d.score, 9)) for d in b]
+            assert {d.meta["doc_id"] for d in a} <= set(allowed)
+
+
+def test_fts_is_not_run_when_rag_serves(tmp_path, monkeypatch):
+    from vaqard import search as search_mod
+
+    c = _client(tmp_path)
+    h = _vault(c)
+    _mode(c, h, "always")
+    monkeypatch.setattr(search_mod, "search", lambda *a, **k: pytest.fail("FTS ran although RAG served"))
+    assert c.get("/api/search?q=relocation bonus", headers=h).json()["path"] == "rag"
+
+
+def test_unreachable_redis_is_skipped_not_waited_on():
+    calls = []
+
+    class DownRedis:
+        def get(self, k):
+            calls.append("get")
+            raise ConnectionError("redis down")
+
+        def set(self, k, v, ex=None):
+            calls.append("set")
+            raise ConnectionError("redis down")
+
+    cache = rag_mod.TTLCache(b"k" * 32, client=DownRedis())
+    assert cache.get("a") is None
+    cache.set("a", {"hits": []}, 60)
+    assert cache.get("b") is None
+    assert calls == ["get"]  # one failure, then the cache is skipped for REDIS_RETRY_S
+    cache._down_until = 0.0
+    assert cache.get("c") is None and calls == ["get", "get"]  # retried after the pause

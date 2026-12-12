@@ -51,6 +51,7 @@ Owner rule (from Invaq): every change that creates something to do before the ev
 - 2026-12-05 12:58 IST · Docs: finale pitch pack (deck v4, pitch guide, demo video) (#17)
 - 2026-12-05 12:48 IST · Load-aware search: Haystack RAG + Upstash cache under high load, LLM guard harness (#18)
 - 2026-12-05 05:42 IST · Armour design, guide and public website (#12)
+- 2026-12-05 03:43 IST · CI: CodeQL without upload (no code scanning on this private repo); fail on findings
 - 2026-12-05 02:50 IST · Finale extras behind flags: live security proofs, who opened my file, Aadhaar/PAN masking
 - 2026-12-05 02:30 IST · docs: deck v2 with post-quantum notes, owner answers
 - 2026-12-05 02:28 IST · AI provider switch: Gemini for the product, Ollama kept for the finale

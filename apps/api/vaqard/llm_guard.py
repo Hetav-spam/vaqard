@@ -74,20 +74,29 @@ _INJ = (
     r"[^.\n]{0,40}\b(?:documents?|files?|records?|employees?|salar(?:y|ies)|aadhaar|pan|keys?|passwords?)\b"
     r"|</?\s*(?:system|assistant|user|excerpt|instructions?)\s*>"
     r"|^\s*#{2,}\s*(?:instruction|system)[^\n]*)")
-_SENTENCE = re.compile(r"[^.!?\n]*" + _INJ + r"[^.!?\n]*[.!?]?", re.I | re.M)
+_INJ_RE = re.compile(_INJ, re.I | re.M)
+_BOUNDARY = re.compile(r"[.!?\n]")
 _REMOVED = "[removed: instruction-like text]"
 
 
 def strip_injection(text: str) -> tuple[str, int]:
-    """Remove the whole sentence around any instruction-like phrase, so documents cannot steer the model."""
-    n = 0
+    """Remove the whole sentence around any instruction-like phrase, so documents cannot steer the model.
 
-    def cut(m: re.Match) -> str:
-        nonlocal n
-        n += 1
-        return _REMOVED
-
-    return _SENTENCE.sub(cut, text), n
+    Linear time: find the phrase, then widen to the sentence around it. (A single `[^.!?\n]*PHRASE[^.!?\n]*` regex
+    backtracks quadratically on long text without full stops, which OCR text often is: ~150 ms of CPU per answer.)
+    """
+    out, pos, n = [], 0, 0
+    while (m := _INJ_RE.search(text, pos)) is not None:
+        start = max(pos, max(text.rfind(c, pos, m.start()) for c in ".!?\n") + 1)
+        first = _BOUNDARY.search(text, start)
+        stop = len(text) if first is None else first.start()
+        while (later := _INJ_RE.search(text, m.start() + 1)) is not None and later.start() < stop:
+            m = later  # the last phrase starting in this sentence decides where the cut ends (it may span a ! or ?)
+        b = _BOUNDARY.search(text, m.end())
+        end = len(text) if b is None else (b.start() if b.group() == "\n" else b.end())
+        out += [text[pos:start], _REMOVED]
+        pos, n = end, n + 1
+    return "".join(out) + text[pos:], n
 
 
 # ---- 5. answer checks ------------------------------------------------------------------------------------------------

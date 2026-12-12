@@ -995,7 +995,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         extra: dict = {}
         guarded = 0
         with rag.meter.track("search") if rag else contextlib.nullcontext():
-            hits = search_mod.search(db, user, q) if q else []
+            hits, out = [], None
             if rag and q:
                 use, reason = rag.should_use()
                 out = rag.search(user, q) if use else None
@@ -1005,6 +1005,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 extra = {"path": "rag" if out is not None else "fts", "cached": bool(out and out["cached"]),
                          "answer": out["answer"] if out else None,
                          "reason": reason if out is not None or not use else f"{reason}; RAG unavailable"}
+            if q and out is None:  # FTS5 only when RAG is not serving: no double work under load
+                hits = search_mod.search(db, user, q)
         docs = {}
         if hits:
             ids = [h["id"] for h in hits]

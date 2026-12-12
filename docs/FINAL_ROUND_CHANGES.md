@@ -59,6 +59,7 @@ roughly 30 minutes (schema column + one branch in `visible_clause()` + test).
 - 2026-12-05 12:48 IST · Load-aware search: Haystack RAG + Upstash cache under high load, LLM guard harness (#18)
 - 2026-12-05 07:18 IST · Email sign-in codes, website polish, installable app (#15)
 - 2026-12-05 05:42 IST · Armour design, guide and public website (#12)
+- 2026-12-05 03:43 IST · CI: CodeQL without upload (no code scanning on this private repo); fail on findings
 - 2026-12-05 02:50 IST · Finale extras behind flags: live security proofs, who opened my file, Aadhaar/PAN masking
 - 2026-12-05 02:18 IST · Kavach v1: encrypted document vault with OCR search (#1)
 <!-- /doc-log:end -->

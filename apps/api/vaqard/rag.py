@@ -40,7 +40,7 @@ import threading
 import time
 from array import array
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 os.environ.setdefault("HAYSTACK_TELEMETRY_ENABLED", "False")  # never send usage data from a vault
 
@@ -59,6 +59,8 @@ log = logging.getLogger("vaqard.rag")
 GEMINI = "https://generativelanguage.googleapis.com/v1beta/models"
 MODES = ("auto", "always", "off")
 CHUNK, OVERLAP = 900, 150
+REDIS_RETRY_S = 30  # after a Redis error, search skips the cache this long (no 1 s timeout per request)
+MAX_TTL = 3600  # every cache entry expires: VAQARD_RAG_CACHE_TTL is clamped to 10 s .. 1 h
 
 
 def _int(name: str, default: int) -> int:
@@ -94,7 +96,7 @@ class RagConfig:
         mode = os.environ.get("VAQARD_RAG_MODE", "auto").strip().lower()
         return cls(mode=mode if mode in MODES else "auto", ocr_busy=max(1, _int("VAQARD_RAG_OCR_BUSY", 2)),
                    search_busy=max(1, _int("VAQARD_RAG_SEARCH_BUSY", 8)),
-                   cache_ttl=max(10, _int("VAQARD_RAG_CACHE_TTL", 300)), top_k=max(1, _int("VAQARD_RAG_TOP_K", 25)),
+                   cache_ttl=min(MAX_TTL, max(10, _int("VAQARD_RAG_CACHE_TTL", 300))), top_k=max(1, _int("VAQARD_RAG_TOP_K", 25)),
                    answer=os.environ.get("VAQARD_RAG_ANSWER", "1") != "0",
                    embed_model=os.environ.get("GEMINI_EMBED_MODEL", "gemini-embedding-001"),
                    embed_dim=_int("GEMINI_EMBED_DIM", 768),
@@ -155,6 +157,14 @@ class TTLCache:
         self._aead = AESGCM(seal_key or os.urandom(32))
         self._mem: dict[str, tuple[float, str]] = {}
         self._lock = threading.Lock()
+        self._down_until = 0.0  # Redis unreachable: skip it for a while instead of waiting 1 s on every search
+
+    def _redis_ok(self) -> bool:
+        return time.monotonic() >= self._down_until
+
+    def _redis_failed(self, exc: Exception) -> None:
+        self._down_until = time.monotonic() + REDIS_RETRY_S
+        log.warning("cache unreachable (%s): searching without it for %ss", type(exc).__name__, REDIS_RETRY_S)
 
     def _seal(self, key: str, raw: str) -> bytes:
         nonce = os.urandom(12)
@@ -164,9 +174,16 @@ class TTLCache:
         return self._aead.decrypt(blob[:12], blob[12:], key.encode()).decode()
 
     def get(self, key: str) -> dict | None:
+        if self.backend == "redis":
+            if not self._redis_ok():
+                return None
+            try:
+                blob = self._redis.get(key)
+            except Exception as exc:
+                self._redis_failed(exc)
+                return None
         try:
             if self.backend == "redis":
-                blob = self._redis.get(key)
                 raw = self._open(key, blob) if blob else None
             else:
                 with self._lock:
@@ -175,12 +192,15 @@ class TTLCache:
                         self._mem.pop(key, None)
                         raw = None
             return json.loads(raw) if isinstance(raw, str) else None
-        except Exception as exc:  # cache down or value not ours = cache miss
+        except Exception as exc:  # value not ours (tampered, other install) = cache miss
             log.warning("cache get failed: %s", type(exc).__name__)
             return None
 
     def set(self, key: str, value: dict, ttl: int) -> None:
+        ttl = min(MAX_TTL, max(1, int(ttl)))  # never an entry without an expiry
         raw = json.dumps(value, separators=(",", ":"))
+        if self.backend == "redis" and not self._redis_ok():
+            return
         try:
             if self.backend == "redis":
                 self._redis.set(key, self._seal(key, raw), ex=ttl)
@@ -190,7 +210,10 @@ class TTLCache:
                         self._mem.clear()
                     self._mem[key] = (time.monotonic() + ttl, raw)
         except Exception as exc:
-            log.warning("cache set failed: %s", type(exc).__name__)
+            if self.backend == "redis":
+                self._redis_failed(exc)
+            else:
+                log.warning("cache set failed: %s", type(exc).__name__)
 
 
 # ---- Gemini, only through the guard harness (llm_guard.py) -----------------------------------------------------------
@@ -212,6 +235,49 @@ class GeminiQueryEmbedder:
     @component.output_types(embedding=list[float])
     def run(self, text: str):
         return {"embedding": self.guard.embed([text], "RETRIEVAL_QUERY", self.actor, self.role, "embed_query")[0]}
+
+
+# ---- scoped store ----------------------------------------------------------------------------------------------------
+_HAS_CONTENT = {"field": "content", "operator": "!=", "value": None}
+
+
+def _scope_ids(filters: dict | None) -> frozenset[str] | None:
+    """The role-gate filter ({"field": "meta.doc_id", "operator": "in", ...}), alone or AND-ed with the content check
+    Haystack's BM25 adds. None for any other filter (handled by Haystack as usual)."""
+    if not filters:
+        return None
+    if filters.get("field") == "meta.doc_id" and filters.get("operator") == "in":
+        return frozenset(filters["value"])
+    conds = filters.get("conditions") or []
+    if filters.get("operator") == "AND" and len(conds) == 2 and conds[0] == _HAS_CONTENT:
+        return _scope_ids(conds[1])
+    return None
+
+
+class ScopedStore(InMemoryDocumentStore):
+    """InMemoryDocumentStore with an O(chunks) role gate. Haystack's generic `in` filter compares every chunk with
+    every allowed id (and date-parses each one): O(chunks x allowed), ~40 ms of CPU per search on 300 files and far
+    worse for a department. Same result: only chunks of allowed files are ranked at all."""
+
+    def filter_documents(self, filters: dict | None = None) -> list[Document]:
+        ids = _scope_ids(filters)
+        if ids is None:
+            return super().filter_documents(filters)
+        docs = [d for d in self.storage.values() if d.meta.get("doc_id") in ids and d.content is not None]
+        return docs if self.return_embedding else [replace(d, embedding=None) for d in docs]
+
+    def embedding_retrieval(self, query_embedding: list[float], filters: dict | None = None, top_k: int = 10,
+                            scale_score: bool = False, return_embedding: bool | None = False) -> list[Document]:
+        ids = _scope_ids(filters)
+        if ids is None:
+            return super().embedding_retrieval(query_embedding, filters, top_k, scale_score, return_embedding)
+        docs = [d for d in self.storage.values() if d.meta.get("doc_id") in ids and d.embedding is not None]
+        if not docs or top_k <= 0:
+            return []
+        scores = self._compute_query_embedding_similarity_scores(query_embedding, docs, scale_score)
+        keep = self.return_embedding if return_embedding is None else return_embedding
+        top = sorted(zip(docs, scores, strict=True), key=lambda x: x[1], reverse=True)[:top_k]
+        return [replace(d, score=float(sc), embedding=d.embedding if keep else None) for d, sc in top]
 
 
 # ---- index -----------------------------------------------------------------------------------------------------------
@@ -250,8 +316,11 @@ class RagSearch:
         self.guard = LlmGuard(record or (lambda *a: None), embed_model=self.cfg.embed_model,
                               embed_dim=self.cfg.embed_dim, gen_model=self.cfg.gen_model, timeout=self.cfg.timeout)
         self.meter, self.cache = LoadMeter(), TTLCache(cache_key)
-        self.store = InMemoryDocumentStore(embedding_similarity_function="cosine")
+        self.store = ScopedStore(embedding_similarity_function="cosine")
         self._lock = threading.RLock()
+        # Index version for cache keys: bumped whenever a file's chunks change or go, so a re-OCR'd or retyped file
+        # never serves an old snippet. Random per start (one process), so entries from before a restart are unreachable.
+        self._epoch, self._gen = os.urandom(6).hex(), 0
         with db.tx() as c:
             c.execute(SCHEMA.strip().rstrip(";"))
         self._load()
@@ -283,8 +352,12 @@ class RagSearch:
             c.executemany("INSERT INTO rag_chunks VALUES (?,?,?,?)",
                           [(doc_id, i, p, array("f", v).tobytes()) for i, (p, v) in enumerate(zip(parts, vectors))])
         with self._lock:
+            old = [d.id for d in self.store.filter_documents({"field": "meta.doc_id", "operator": "==", "value": doc_id})]
+            if old:
+                self.store.delete_documents(old)  # a shorter new text must not keep the old tail chunks
             self.store.write_documents([Document(id=f"{doc_id}:{i}", content=p, embedding=v, meta={"doc_id": doc_id})
                                         for i, (p, v) in enumerate(zip(parts, vectors))], policy="overwrite")
+            self._gen += 1
         return len(parts)
 
     def index_async(self, doc_id: str) -> None:
@@ -311,6 +384,7 @@ class RagSearch:
             ids = [d.id for d in self.store.filter_documents({"field": "meta.doc_id", "operator": "==", "value": doc_id})]
             if ids:
                 self.store.delete_documents(ids)
+            self._gen += 1
 
     # ---- query -------------------------------------------------------------------------------------------------------
     def should_use(self) -> tuple[bool, str]:
@@ -326,12 +400,11 @@ class RagSearch:
         # The exact set of files this user may see is part of the key: a transfer, delete or upload changes it,
         # so a cached answer can never outlive a change in who may see what.
         allowed_hash = hashlib.sha256("\n".join(sorted(allowed)).encode()).hexdigest()
-        c = self.db.one("SELECT COUNT(*) AS n FROM rag_chunks")["n"]
         scope = {"all": "all", "dept": f"dept:{user.department}:{user.employee_id}"}.get(
             user.search_scope, f"own:{user.employee_id}")
-        # v3: per-user (never shared between people, even with the same role), keyed with the install's secret so
-        # two installs on one Redis can never read each other's entries. v2 entries are never read again.
-        raw = f"v3|{user.username}|{user.role}|{scope}|{allowed_hash}.{c}|{mask(q).lower()}"
+        # v4: per-user (never shared between people, even with the same role), keyed with the install's secret so
+        # two installs on one Redis can never read each other's entries. Older-version entries are never read again.
+        raw = f"v4|{user.username}|{user.role}|{scope}|{allowed_hash}|{self._epoch}.{self._gen}|{mask(q).lower()}"
         return "kavach:rag:" + hmac.new(self._key_secret, raw.encode(), hashlib.sha256).hexdigest()
 
     def _outside_terms(self, user: User, q: str) -> list[str]:
@@ -366,7 +439,12 @@ class RagSearch:
         return p
 
     def search(self, user: User, q: str) -> dict | None:
-        """Return {"hits": [...], "answer": str|None, "cached": bool} or None to fall back to FTS5."""
+        """Return {"hits": [...], "answer": str|None, "cached": bool} or None to fall back to FTS5.
+
+        `user` must come from the request's auth gate (a valid, active session, reloaded from the database). The
+        permission is checked again here, before the cache is read or written, so no caller can skip it."""
+        if not user.can("doc.read"):
+            raise PermissionError("doc.read required")
         allowed = self._allowed_ids(user)
         allowed_set = set(allowed)
         outside = self._outside_terms(user, q)

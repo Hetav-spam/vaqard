@@ -200,7 +200,7 @@ Always on: `GET /api/health/ready` → 200 `{ok, version, checks: {database, vau
 - 2026-12-05 13:10 IST · Final-round change: role-based access with a per-access audit log
 - 2026-12-05 07:18 IST · Email sign-in codes, website polish, installable app (#15)
 - 2026-12-05 05:42 IST · Armour design, guide and public website (#12)
-- 2026-12-05 03:39 IST · Production accounts, demo-only mode, Invaq CI safety nets
+- 2026-12-05 03:43 IST · CI: CodeQL without upload (no code scanning on this private repo); fail on findings
 - 2026-12-05 02:50 IST · Finale extras behind flags: live security proofs, who opened my file, Aadhaar/PAN masking
 - 2026-12-05 02:18 IST · Kavach v1: encrypted document vault with OCR search (#1)
 <!-- /doc-log:end -->

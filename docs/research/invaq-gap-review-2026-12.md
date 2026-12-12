@@ -53,5 +53,5 @@ Invaq encrypts fields; Kavach encrypts whole files. Both stay.
 ## Log
 
 - 2026-12-07 03:35 IST · Docs: time-stamp every md, production-readiness audit, next features
-- 2026-12-05 03:39 IST · Production accounts, demo-only mode, Invaq CI safety nets
+- 2026-12-05 03:43 IST · CI: CodeQL without upload (no code scanning on this private repo); fail on findings
 <!-- /doc-log:end -->
