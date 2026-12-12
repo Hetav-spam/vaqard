@@ -1,6 +1,6 @@
 # Master plan
 
-<!-- doc-log:updated -->_Last updated 2026-12-13 02:37 IST. Dated history in the Log at the end._<!-- /doc-log:updated -->
+<!-- doc-log:updated -->_Last updated 2026-12-13 03:19 IST. Dated history in the Log at the end._<!-- /doc-log:updated -->
 
 Living plan. **Update after every change**: task added, started, finished, decision made.
 Brief: [MASTER_PROMPT.md](MASTER_PROMPT.md) · Log: [chat-log.md](chat-log.md) · Checklist: [FINALE_CHECKLIST.md](FINALE_CHECKLIST.md)
@@ -141,7 +141,7 @@ _Last updated: 6 Dec 2026, control plane AutoPay + nightly backups_
 <!-- doc-log:start -->
 ## Log
 
-- 2026-12-13 02:37 IST · Price band by the buyer's real country, as Invaq
+- 2026-12-13 03:19 IST · Price band by the buyer's real country, as Invaq (#59)
 - 2026-12-13 02:31 IST · Search: permission check before the cache, bounded TTL, faster RAG under load (#58)
 - 2026-12-10 12:44 IST · Country price bands as Invaq: A/B/C/D, USD outside India behind CP_INTERNATIONAL
 - 2026-12-10 12:29 IST · Pricing: website, docs and costing for the one-rule plans

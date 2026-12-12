@@ -1,6 +1,6 @@
 # Vaqard HTTP API (v1)
 
-<!-- doc-log:updated -->_Last updated 2026-12-13 02:31 IST. Dated history in the Log at the end._<!-- /doc-log:updated -->
+<!-- doc-log:updated -->_Last updated 2026-12-13 03:19 IST. Dated history in the Log at the end._<!-- /doc-log:updated -->
 
 All routes are under `/api`. Every route except `POST /api/auth/login`, `POST /api/auth/otp`, `POST /api/auth/otp/resend`, `POST /api/setup`, `GET /api/health` and
 `GET /api/config` needs `Authorization: Bearer <jwt>`. Errors are JSON: `{"detail": "message"}` with
@@ -182,6 +182,7 @@ Always on: `GET /api/health/ready` → 200 `{ok, version, checks: {database, vau
 <!-- doc-log:start -->
 ## Log
 
+- 2026-12-13 03:19 IST · Price band by the buyer's real country, as Invaq (#59)
 - 2026-12-13 02:31 IST · Search: permission check before the cache, bounded TTL, faster RAG under load (#58)
 - 2026-12-07 03:52 IST · Close security and ops gaps: malware scan, off-server backups, restore drill, CI scans, staging
 - 2026-12-07 03:35 IST · Docs: time-stamp every md, production-readiness audit, next features

@@ -1,6 +1,6 @@
 # Launch checklist: everything before Kavach goes to a paying company
 
-<!-- doc-log:updated -->_Last updated 2026-12-13 02:37 IST. Dated history in the Log at the end._<!-- /doc-log:updated -->
+<!-- doc-log:updated -->_Last updated 2026-12-13 03:35 IST. Dated history in the Log at the end._<!-- /doc-log:updated -->
 
 Owner rule (from Invaq): every PR that creates something to do before production adds it here; tick an item only when
 it is done and verified. The finale (5 Dec) has its own list: [FINALE_CHECKLIST.md](FINALE_CHECKLIST.md).
@@ -19,7 +19,7 @@ Model (owner, 4 Dec): **one install per company**, priced for ≥ 50% profit aft
 - [ ] Turn on `email_invites` per install: set `VAQARD_PUBLIC_URL` (the install's https address) and SMTP
 - [x] Upload-request email (`email_invites`): the employee's active accounts with an email get the request and a link to Upload (`test_ops.py`)
 - [ ] Support inbox: create the Harkeswanen support and sales mailboxes, set `VAQARD_SUPPORT_EMAIL` / `VAQARD_SALES_EMAIL`, turn on `support` (every install) and `contact_sales` (the website install only)
-- [ ] GlitchTip: stand it up (production plan thread), create one project per install, set `VAQARD_SENTRY_DSN`, turn on `error_reports`; add an uptime monitor on `https://<install>/api/health/ready`
+- [ ] GlitchTip: stand it up (production plan thread), create one project per install, set `VAQARD_SENTRY_DSN`, turn on `error_reports`; add an uptime monitor on `https://<install>/api/health/ready` (13 Dec: GlitchTip runs at errors.vaqard.vaquah.in; vaqard.vaquah.in reports to it, test event received; billing server after PR 60; uptime monitor still open)
 - [ ] Decide `analytics` (usage tracking) per customer and mention it in their DPA; `experiments` only on the website install
 - [ ] Data requests: legal review of the erasure wording and of which HR records must be kept despite a request (payroll, tax)
 - [ ] Merge the per-form caps in `quota.py` with PR 25's rate limiter once both are on main
@@ -43,9 +43,9 @@ Model (owner, 4 Dec): **one install per company**, priced for ≥ 50% profit aft
 - [x] Employee data export (ZIP) and erasure (crypto-shred) on request, built behind `data_requests` (`vaqard/dsr.py`); turning it on per install waits on the legal review in §1
 - [ ] Master key escrow procedure per customer (lost key = lost data): runbook + owner sign-off
 - [x] Encrypted off-site backups for standalone installs: `cellagent.backup push` (AES-256-GCM, key from the master key, bound to `BACKUP_ID`) to a write-only Object Storage link, with a copy of the signed audit checkpoints; nightly systemd timer (`deploy/docker-compose.backup.yml`, `deploy/systemd/`)
-- [ ] vaqard.vaquah.in backups: bucket `vaqard-backups` + retention rule + write-only pre-authenticated request, `BACKUP_PAR_URL` in `/opt/kavach/.env`, install the timer, run once ([runbooks/backup-and-restore.md](runbooks/backup-and-restore.md))
+- [x] vaqard.vaquah.in backups: bucket `vaqard-backups` + retention rule + write-only pre-authenticated request, `BACKUP_PAR_URL` in `/opt/kavach/.env`, install the timer, run once ([runbooks/backup-and-restore.md](runbooks/backup-and-restore.md)) (done 13 Dec: nightly timer on, first backup uploaded)
 - [x] Restore drill script: `deploy/restore-drill.sh BACKUP.vbk CHECKPOINTS.json` (decrypts every document, verifies the audit chain, compares with the off-server checkpoint copy; `scripts/verify_restore.py`, `test_restore_drill.py`)
-- [ ] First restore drill done (date, time taken): ______
+- [x] First restore drill done (date, time taken): 13 Dec 2026 03:35 IST, 2 s for vaqard.vaquah.in (10 of 10 documents decrypt, audit chain of 220 entries verified)
 
 - [ ] Breach kit (`breach_kit`): a lawyer reviews the Word templates (Board intimation, 72-hour report, per-person notice, CERT-In fields) before a customer relies on them
 - [ ] Insider alerts (`insider_alerts`): each install sets office hours/time zone if not IST Mon-Sat, gives admins an email so alerts reach them, and plants at least one decoy file after go-live
@@ -79,6 +79,7 @@ Model (owner, 4 Dec): **one install per company**, priced for ≥ 50% profit aft
 - [ ] Oracle Pay As You Go tenancy: compartment `vaqard-companies`, VCN/subnet (80/443 only), OCI DNS zone `vault.vaqard.vaquah.in` delegated from Hostinger by NS records, provisioner user with the least-privilege policy (runbook control-plane.md §1)
 - [ ] Measure VM wake time on Oracle Mumbai (target < 60 s) and confirm whether reserved public IPs are billed
 - [ ] Control-plane server: deploy compose (web, worker, PostgreSQL, GlitchTip, Caddy), signing key backed up offline, first staff owner with TOTP, nightly encrypted `pg_dump` to Object Storage (Hyderabad) + restore drill
+- [ ] Billing server backup: copy `control-plane/deploy/secrets/backup_key` to the encrypted USB with the signing key (lost key = unreadable backups)
 - [ ] GHCR images published by tagging a release (`release-images.yml`, arm64); packages:read token for company servers
 - [ ] Seller details for GST invoices (legal name, GSTIN, state code, address); SAC 998315 checked by the accountant
 - [ ] Alembic migrations for the records database before the first schema change after launch
@@ -158,7 +159,9 @@ Model (owner, 4 Dec): **one install per company**, priced for ≥ 50% profit aft
 <!-- doc-log:start -->
 ## Log
 
-- 2026-12-13 02:37 IST · Price band by the buyer's real country, as Invaq
+- 2026-12-13 03:35 IST · Docs: backups, restore drill and GlitchTip status
+- 2026-12-13 03:19 IST · Price band by the buyer's real country, as Invaq (#59)
+- 2026-12-13 03:16 IST · Billing server: nightly encrypted database backup and restore drill
 - 2026-12-13 02:31 IST · Search: permission check before the cache, bounded TTL, faster RAG under load (#58)
 - 2026-12-10 14:57 IST · Sign-up: confirm the buyer's email (code or Google) and tighten rate limits (#53)
 - 2026-12-10 12:44 IST · Country price bands as Invaq: A/B/C/D, USD outside India behind CP_INTERNATIONAL

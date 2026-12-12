@@ -1,6 +1,6 @@
 # Kavach pricing research (4 Dec 2026)
 
-<!-- doc-log:updated -->_Last updated 2026-12-13 02:31 IST. Dated history in the Log at the end._<!-- /doc-log:updated -->
+<!-- doc-log:updated -->_Last updated 2026-12-13 03:19 IST. Dated history in the Log at the end._<!-- /doc-log:updated -->
 
 > **Update, 4 Dec (owner decision): one install per company, at least 50% profit after that company's own server.**
 > Section 0 below replaces the shared-hosting assumption for this model. Sections 1 to 6 stay as the source of the
@@ -372,6 +372,7 @@ conversion and be ready to drop Starter to ₹29 (42% at 10 companies, 50 seats,
 <!-- doc-log:start -->
 ## Log
 
+- 2026-12-13 03:19 IST · Price band by the buyer's real country, as Invaq (#59)
 - 2026-12-13 02:31 IST · Search: permission check before the cache, bounded TTL, faster RAG under load (#58)
 - 2026-12-07 03:35 IST · Docs: time-stamp every md, production-readiness audit, next features
 - 2026-12-05 04:14 IST · Pricing for one install per company at >= 50% profit after its own server

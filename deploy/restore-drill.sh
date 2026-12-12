@@ -23,6 +23,8 @@ APP_IMAGE=${VAQARD_IMAGE:-vaqard:local}
 AGENT_IMAGE=${AGENT_IMAGE:-vaqard-cell-agent:local}
 start=$(date +%s)
 SCRATCH=$(mktemp -d)
+# mktemp -d is root-only; the containers run as uid 10001 and write data/ and .restore-work/ in here.
+chown 10001:10001 "$SCRATCH" 2>/dev/null || chmod 777 "$SCRATCH"
 trap 'rm -rf "$SCRATCH"' EXIT
 mkdir "$SCRATCH/data" && chmod 777 "$SCRATCH/data"
 

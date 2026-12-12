@@ -1,6 +1,6 @@
 # Finale checklist
 
-<!-- doc-log:updated -->_Last updated 2026-12-13 02:31 IST. Dated history in the Log at the end._<!-- /doc-log:updated -->
+<!-- doc-log:updated -->_Last updated 2026-12-13 03:19 IST. Dated history in the Log at the end._<!-- /doc-log:updated -->
 
 Owner rule (from Invaq): every change that creates something to do before the event adds it here; tick only when done and verified.
 
@@ -45,6 +45,7 @@ Owner rule (from Invaq): every change that creates something to do before the ev
 <!-- doc-log:start -->
 ## Log
 
+- 2026-12-13 03:19 IST · Price band by the buyer's real country, as Invaq (#59)
 - 2026-12-13 02:31 IST · Search: permission check before the cache, bounded TTL, faster RAG under load (#58)
 - 2026-12-07 03:35 IST · Docs: time-stamp every md, production-readiness audit, next features
 - 2026-12-07 03:07 IST · Rename code identifiers to Vaqard (package, settings, workspace packages, image, service)

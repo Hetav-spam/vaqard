@@ -1,6 +1,6 @@
 # Working on this repo
 
-<!-- doc-log:updated -->_Last updated 2026-12-13 02:31 IST. Dated history in the Log at the end._<!-- /doc-log:updated -->
+<!-- doc-log:updated -->_Last updated 2026-12-13 03:19 IST. Dated history in the Log at the end._<!-- /doc-log:updated -->
 
 **Read [docs/MASTER_PROMPT.md](docs/MASTER_PROMPT.md) and [docs/MASTER_PLAN.md](docs/MASTER_PLAN.md) first.**
 Update MASTER_PLAN.md whenever a task is added, started, finished or a decision is made. Log every owner exchange
@@ -34,6 +34,7 @@ and commit the result as "Docs: refresh doc logs" (it writes the Last updated li
 <!-- doc-log:start -->
 ## Log
 
+- 2026-12-13 03:19 IST · Price band by the buyer's real country, as Invaq (#59)
 - 2026-12-13 02:31 IST · Search: permission check before the cache, bounded TTL, faster RAG under load (#58)
 - 2026-12-07 03:35 IST · Docs: time-stamp every md, production-readiness audit, next features
 - 2026-12-07 03:07 IST · Rename code identifiers to Vaqard (package, settings, workspace packages, image, service)

@@ -50,6 +50,7 @@ services:
     env_file: [glitchtip.env]
     environment:
       SERVER_ROLE: all_in_one
+      VALKEY_URL: ""   # no Valkey: GlitchTip 6 then uses PostgreSQL for cache and queue (otherwise it hangs looking for one)
       ENABLE_USER_REGISTRATION: "False"
       ENABLE_ADMIN: "False"
       ENABLE_OPENAPI: "False"

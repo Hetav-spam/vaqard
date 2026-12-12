@@ -45,5 +45,11 @@ def init(s: Settings, role: str) -> None:
     if not s.sentry_dsn:
         return
     import sentry_sdk
-    sentry_sdk.init(dsn=s.sentry_dsn, release=f"control@{VERSION}", environment=s.env, send_default_pii=False,
-                    max_breadcrumbs=0, traces_sample_rate=0, before_send=scrub, server_name=role)
+    off = {"mode": "off"}
+    # sentry-sdk 3 dropped send_default_pii (passing it crashed start-up): collect nothing personal at the source,
+    # as apps/api/vaqard/errors.py does; `scrub` is the second line of defence.
+    sentry_sdk.init(dsn=s.sentry_dsn, release=f"control@{VERSION}", environment=s.env, max_breadcrumbs=0,
+                    traces_sample_rate=0, before_send=scrub, server_name=role,
+                    data_collection={"user_info": False, "cookies": off, "http_headers": {"request": off},
+                                     "http_bodies": [], "url_query_params": off, "database_query_data": False,
+                                     "stack_frame_variables": False, "frame_context_lines": 0})
