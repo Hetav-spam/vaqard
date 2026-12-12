@@ -1,6 +1,6 @@
 # Launch checklist: everything before Kavach goes to a paying company
 
-<!-- doc-log:updated -->_Last updated 2026-12-13 03:16 IST. Dated history in the Log at the end._<!-- /doc-log:updated -->
+<!-- doc-log:updated -->_Last updated 2026-12-13 03:35 IST. Dated history in the Log at the end._<!-- /doc-log:updated -->
 
 Owner rule (from Invaq): every PR that creates something to do before production adds it here; tick an item only when
 it is done and verified. The finale (5 Dec) has its own list: [FINALE_CHECKLIST.md](FINALE_CHECKLIST.md).
@@ -158,6 +158,7 @@ Model (owner, 4 Dec): **one install per company**, priced for ≥ 50% profit aft
 <!-- doc-log:start -->
 ## Log
 
+- 2026-12-13 03:35 IST · Docs: backups, restore drill and GlitchTip status
 - 2026-12-13 03:16 IST · Billing server: nightly encrypted database backup and restore drill
 - 2026-12-13 02:31 IST · Search: permission check before the cache, bounded TTL, faster RAG under load (#58)
 - 2026-12-10 14:57 IST · Sign-up: confirm the buyer's email (code or Google) and tighten rate limits (#53)
