@@ -282,6 +282,7 @@ def push(env: dict[str, str] | None = None, client: httpx.Client | None = None) 
 
 def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO)
+    logging.getLogger("httpx").setLevel(logging.WARNING)  # its INFO lines print whole URLs; upload links are secrets
     ap = argparse.ArgumentParser(prog="cellagent.backup")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("run", help="back up /data now (what the nightly timer runs)")

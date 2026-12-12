@@ -214,4 +214,5 @@ def create_app(agent: Agent | None = None) -> Starlette:
 if __name__ == "__main__":
     import uvicorn
     logging.basicConfig(level=logging.INFO)
+    logging.getLogger("httpx").setLevel(logging.WARNING)  # its INFO lines print whole URLs; upload links are secrets
     uvicorn.run(create_app(), host="0.0.0.0", port=9000, proxy_headers=True, forwarded_allow_ips="*")
