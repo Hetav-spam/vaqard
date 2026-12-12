@@ -68,7 +68,8 @@ describe("website", () => {
       expect((usdCents(p.extra, "D") / 100) * FX).toBeGreaterThanOrEqual(p.extra);
     }
     const html = renderPage(pages.find((p) => p.path === "/pricing")!);
-    expect(html.includes("data-region")).toBe(PRICING.published);
+    expect(html.includes("data-region-label")).toBe(PRICING.published);
+    expect(html.includes("<select data-region")).toBe(false); // no country picker, as Invaq
     expect(html.includes(`"A":["$139"`)).toBe(PRICING.published);
   });
   it("gives every plan a buy button that goes to the checkout once it is live, else the contact form", () => {

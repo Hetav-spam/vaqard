@@ -1,6 +1,7 @@
 """Pay first, then provision: sign-up, checkout, webhook, invoices, GST, upgrades."""
 from __future__ import annotations
 
+import dataclasses
 import hashlib
 import hmac
 import json
@@ -10,7 +11,8 @@ from sqlalchemy import func, select
 
 from conftest import SIGNUP, WEBHOOK_SECRET
 from control.db import companies, invoices, orders, servers, subscriptions
-from control.pricing import FX, PLANS, band_for_country, period_subtotal, plan_price, rupees, tax
+from control.geo import Geo
+from control.pricing import FX, PLANS, band_for_country, checkout_band, period_subtotal, plan_price, rupees, tax
 from helpers import company_id, pay, row, signup, verify_email
 
 
@@ -79,7 +81,6 @@ def test_country_bands_as_invaq():
 
 
 def test_usd_checkout_when_international_is_on(env):
-    import dataclasses
 
     from fastapi.testclient import TestClient
 
@@ -97,6 +98,35 @@ def test_usd_checkout_when_international_is_on(env):
         inv = c.execute(select(invoices)).first()
     assert inv.currency == "USD" and inv.total == total
     assert any("USD 2,776.78" in body for _, _, body in env.mailer.sent)
+
+
+def test_band_follows_the_connection_too_as_invaq():
+    assert checkout_band("IN", "IN") == ("D", "INR")
+    assert checkout_band("IN", "US") == ("A", "USD")   # VPN or travel: the pricier band, in its currency
+    assert checkout_band("PK", "IN") == ("D", "USD")   # tie: the business country decides
+    assert checkout_band("BR", "ES") == ("B", "USD")
+    assert checkout_band("IN", None) == ("A", "USD")   # unknown connection country counts as band A
+    assert Geo("/nonexistent.mmdb")("8.8.8.8") is None
+
+
+def test_choosing_india_from_abroad_does_not_lower_the_price(client, env):
+    env.geo = lambda ip: "US"
+    verify_email(client, env)
+    r = client.post("/signup", data=SIGNUP)  # Indian state chosen, but connecting from the US
+    assert r.status_code == 400 and "opens soon" in r.text  # band A in USD, not band D in rupees
+    env.s = dataclasses.replace(env.s, international=True)
+    oid = signup(client, env, seats="60")
+    assert env.api.orders[oid]["currency"] == "USD"
+    with env.engine.connect() as c:
+        comp = c.execute(select(companies)).first()
+    assert (comp.country, comp.ip_country, comp.band, comp.currency) == ("IN", "US", "A", "USD")
+
+
+def test_website_region_comes_from_the_connection(client, env):
+    for cc, region in (("IN", "IN"), ("PK", "D"), ("BR", "C"), ("US", "A"), (None, "A")):
+        env.geo = lambda ip, cc=cc: cc
+        r = client.get("/prices/region")
+        assert r.json() == {"region": region} and r.headers["access-control-allow-origin"] == "*"
 
 
 def test_buy_now_link_preselects_plan_and_cycle(client, env):

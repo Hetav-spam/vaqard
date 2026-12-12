@@ -1,4 +1,4 @@
-import { BANDS, type Band } from "./content";
+import { BANDS, CHECKOUT, type Band } from "./content";
 
 // The website's only script (served as /site/site.js): menus, the signed-in swap, the pricing toggle, the contact-sales
 // form (VAQARD_FEATURES=contact_sales) and A/B tests (VAQARD_FEATURES=experiments).
@@ -34,6 +34,7 @@ export const SITE_JS = `(() => {
     }).catch(() => {});
   }
   // Pricing: monthly / yearly, and the region (India in rupees; other countries in US dollars by price band, as Invaq).
+  // The region is not the visitor's choice: the billing server names it from their connection, as checkout charges it.
   let period = "monthly";
   const paint = () => {
     for (const p of $$("[data-monthly]")) p.textContent = p.dataset[period];
@@ -45,7 +46,8 @@ export const SITE_JS = `(() => {
       const v = JSON.parse(el.dataset.bands)[r];
       if (v) { el.dataset.monthly = v[0]; el.dataset.yearly = v[1]; }
     }
-    for (const s of $$("[data-region]")) s.value = r;
+    const names = ${JSON.stringify({ IN: "India (₹)", ...Object.fromEntries((Object.keys(BANDS) as Band[]).map((b) => [b, `${BANDS[b].label} ($)`])) })};
+    for (const el of $$("[data-region-label]")) el.textContent = names[r] || names.A;
     paint();
   };
   const guessRegion = () => {
@@ -58,8 +60,11 @@ export const SITE_JS = `(() => {
     for (const b in bands) if (bands[b].split(" ").includes(cc)) return b;
     return cc ? "A" : "IN";
   };
-  if ($$("[data-bands]").length) setRegion(guessRegion());
-  for (const s of $$("[data-region]")) s.addEventListener("change", () => setRegion(s.value));
+  if ($$("[data-bands]").length) {
+    setRegion(guessRegion());
+    fetch(${JSON.stringify(CHECKOUT.origin + "/prices/region")}).then((r) => r.ok ? r.json() : null)
+      .then((d) => { if (d && /^(IN|[ABCD])$/.test(d.region)) setRegion(d.region); }).catch(() => {});
+  }
   for (const b of $$("[data-billing]")) {
     b.addEventListener("click", () => {
       period = b.dataset.billing;

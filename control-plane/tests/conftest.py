@@ -169,7 +169,8 @@ def env(tmp_path):  # noqa: ANN001, ANN201
     api = FakeRazorpayAPI()
     gw = Razorpay(s.razorpay_key_id, KEY_SECRET, WEBHOOK_SECRET,
                   client=httpx.Client(transport=httpx.MockTransport(api.handler)))
-    c = Ctx(s=s, engine=engine, gw=gw, cloud=FakeCloud(), mailer=Outbox(), signer=Signer.from_file(str(key)))
+    c = Ctx(s=s, engine=engine, gw=gw, cloud=FakeCloud(), mailer=Outbox(), signer=Signer.from_file(str(key)),
+            geo=lambda ip: "IN")  # buyers connect from India unless a test says otherwise
     c.api = api  # type: ignore[attr-defined]
     yield c
     engine.dispose()

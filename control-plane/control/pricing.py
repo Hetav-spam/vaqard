@@ -116,6 +116,14 @@ def band_for_country(code: str) -> tuple[str, str]:
     return band, "INR" if code == "IN" else "USD"
 
 
+def checkout_band(business: str, ip: str | None) -> tuple[str, str]:
+    """(band, currency) as Invaq's web checkout: the pricier of the business country's band and the band of the
+    country the buyer connects from, so neither picking a country nor a VPN alone lowers the price. An unknown
+    connection country counts as band A. On a tie the business country decides (India pays INR)."""
+    b, i = band_for_country(business), band_for_country(ip or "XX")
+    return b if b[0] <= i[0] else i
+
+
 def yearly_off(plan: Plan) -> int:
     """Yearly discount in percent: 10, 12, 14, 16, 18 from the smallest plan up."""
     return 10 + 2 * plan.rank
