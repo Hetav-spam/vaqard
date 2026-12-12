@@ -19,7 +19,7 @@ Model (owner, 4 Dec): **one install per company**, priced for ≥ 50% profit aft
 - [ ] Turn on `email_invites` per install: set `VAQARD_PUBLIC_URL` (the install's https address) and SMTP
 - [x] Upload-request email (`email_invites`): the employee's active accounts with an email get the request and a link to Upload (`test_ops.py`)
 - [ ] Support inbox: create the Harkeswanen support and sales mailboxes, set `VAQARD_SUPPORT_EMAIL` / `VAQARD_SALES_EMAIL`, turn on `support` (every install) and `contact_sales` (the website install only)
-- [ ] GlitchTip: stand it up (production plan thread), create one project per install, set `VAQARD_SENTRY_DSN`, turn on `error_reports`; add an uptime monitor on `https://<install>/api/health/ready`
+- [ ] GlitchTip: stand it up (production plan thread), create one project per install, set `VAQARD_SENTRY_DSN`, turn on `error_reports`; add an uptime monitor on `https://<install>/api/health/ready` (13 Dec: GlitchTip runs at errors.vaqard.vaquah.in; vaqard.vaquah.in reports to it, test event received; billing server after PR 60; uptime monitor still open)
 - [ ] Decide `analytics` (usage tracking) per customer and mention it in their DPA; `experiments` only on the website install
 - [ ] Data requests: legal review of the erasure wording and of which HR records must be kept despite a request (payroll, tax)
 - [ ] Merge the per-form caps in `quota.py` with PR 25's rate limiter once both are on main
@@ -43,9 +43,9 @@ Model (owner, 4 Dec): **one install per company**, priced for ≥ 50% profit aft
 - [x] Employee data export (ZIP) and erasure (crypto-shred) on request, built behind `data_requests` (`vaqard/dsr.py`); turning it on per install waits on the legal review in §1
 - [ ] Master key escrow procedure per customer (lost key = lost data): runbook + owner sign-off
 - [x] Encrypted off-site backups for standalone installs: `cellagent.backup push` (AES-256-GCM, key from the master key, bound to `BACKUP_ID`) to a write-only Object Storage link, with a copy of the signed audit checkpoints; nightly systemd timer (`deploy/docker-compose.backup.yml`, `deploy/systemd/`)
-- [ ] vaqard.vaquah.in backups: bucket `vaqard-backups` + retention rule + write-only pre-authenticated request, `BACKUP_PAR_URL` in `/opt/kavach/.env`, install the timer, run once ([runbooks/backup-and-restore.md](runbooks/backup-and-restore.md))
+- [x] vaqard.vaquah.in backups: bucket `vaqard-backups` + retention rule + write-only pre-authenticated request, `BACKUP_PAR_URL` in `/opt/kavach/.env`, install the timer, run once ([runbooks/backup-and-restore.md](runbooks/backup-and-restore.md)) (done 13 Dec: nightly timer on, first backup uploaded)
 - [x] Restore drill script: `deploy/restore-drill.sh BACKUP.vbk CHECKPOINTS.json` (decrypts every document, verifies the audit chain, compares with the off-server checkpoint copy; `scripts/verify_restore.py`, `test_restore_drill.py`)
-- [ ] First restore drill done (date, time taken): ______
+- [x] First restore drill done (date, time taken): 13 Dec 2026 03:35 IST, 2 s for vaqard.vaquah.in (10 of 10 documents decrypt, audit chain of 220 entries verified)
 
 - [ ] Breach kit (`breach_kit`): a lawyer reviews the Word templates (Board intimation, 72-hour report, per-person notice, CERT-In fields) before a customer relies on them
 - [ ] Insider alerts (`insider_alerts`): each install sets office hours/time zone if not IST Mon-Sat, gives admins an email so alerts reach them, and plants at least one decoy file after go-live
