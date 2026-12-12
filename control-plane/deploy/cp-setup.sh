@@ -64,6 +64,8 @@ mkdir -p secrets && chmod 700 secrets
 step "4/7 Generated secrets (kept if they already exist)"
 [ -s secrets/pg_password ] || openssl rand -hex 24 > secrets/pg_password
 chmod 600 secrets/pg_password
+[ -s secrets/backup_key ] || openssl rand -hex 32 > secrets/backup_key   # encrypts the nightly database backup
+chmod 600 secrets/backup_key
 PG=$(cat secrets/pg_password)
 [ -f control.env ] || cp control.env.example control.env
 [ -f glitchtip.env ] || cp glitchtip.env.example glitchtip.env
@@ -105,6 +107,10 @@ ask CP_SMTP_PASSWORD "Resend API key named vaqard-control (sending access)" cont
 SMTP=$(get CP_SMTP_PASSWORD control.env)
 [ -n "$SMTP" ] && put EMAIL_URL "smtp://resend:$SMTP@smtp.resend.com:587" glitchtip.env
 put DEFAULT_FROM_EMAIL "errors-vaqard@vaquah.in" glitchtip.env
+if [ ! -s secrets/backup_par_url ]; then
+  read -r -s -p "Backup upload link (Object Storage pre-authenticated request, ends in /o/; Enter to skip): " v; echo
+  [ -n "$v" ] && printf '%s\n' "$v" > secrets/backup_par_url && chmod 600 secrets/backup_par_url
+fi
 # The control-plane containers run as uid 10001 and read (and once write) secrets/.
 chown -R 10001:10001 secrets
 
@@ -112,6 +118,10 @@ step "6/7 Start (first build takes a few minutes)"
 docker compose build -q
 [ -s secrets/signing_key.pem ] || docker compose run --rm --no-deps web python -m control.cli signing-key
 docker compose up -d
+if [ -s secrets/backup_par_url ]; then  # nightly encrypted database backup (cp-backup.sh)
+  cp systemd/vaqard-cp-backup.* /etc/systemd/system/ && systemctl daemon-reload
+  systemctl enable --now vaqard-cp-backup.timer >/dev/null
+fi
 
 step "7/7 Your staff console account"
 STAFF=$(get CP_ALERT_EMAIL control.env)
@@ -125,4 +135,5 @@ echo
 echo "Done. Check: https://$(get CP_DOMAIN control.env)/healthz should say {\"ok\":true}."
 [ -f secrets/.staff_invited ] && echo "A one-time setup link for the staff console went to $STAFF (valid 24 hours)."
 [ -z "$SMTP" ] && echo "No Resend key yet: run this script again after adding it, to get your staff console link."
-echo "Back up $DEPLOY/secrets/signing_key.pem to the encrypted USB with the Recovery Kit."
+echo "Back up $DEPLOY/secrets/signing_key.pem and secrets/backup_key to the encrypted USB with the Recovery Kit."
+[ -s secrets/backup_par_url ] || echo "No backup upload link yet: run this script again after creating it (runbook control-plane.md, Backups)."

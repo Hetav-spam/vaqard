@@ -79,6 +79,7 @@ Model (owner, 4 Dec): **one install per company**, priced for ≥ 50% profit aft
 - [ ] Oracle Pay As You Go tenancy: compartment `vaqard-companies`, VCN/subnet (80/443 only), OCI DNS zone `vault.vaqard.vaquah.in` delegated from Hostinger by NS records, provisioner user with the least-privilege policy (runbook control-plane.md §1)
 - [ ] Measure VM wake time on Oracle Mumbai (target < 60 s) and confirm whether reserved public IPs are billed
 - [ ] Control-plane server: deploy compose (web, worker, PostgreSQL, GlitchTip, Caddy), signing key backed up offline, first staff owner with TOTP, nightly encrypted `pg_dump` to Object Storage (Hyderabad) + restore drill
+- [ ] Billing server backup: copy `control-plane/deploy/secrets/backup_key` to the encrypted USB with the signing key (lost key = unreadable backups)
 - [ ] GHCR images published by tagging a release (`release-images.yml`, arm64); packages:read token for company servers
 - [ ] Seller details for GST invoices (legal name, GSTIN, state code, address); SAC 998315 checked by the accountant
 - [ ] Alembic migrations for the records database before the first schema change after launch

@@ -1,0 +1,8 @@
+[Unit]
+Description=Vaqard billing server nightly encrypted database backup
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/vaqard-cp/control-plane/deploy/cp-backup.sh

@@ -93,9 +93,17 @@ for `CP_REGISTRY_TOKEN`.
   written. Do a restore drill on a test company before launch.
 
 ### Control plane
-- Nightly: `docker compose exec postgres pg_dump -U control control | age -r <harkeswanen-age-key> > control-$(date +%F).sql.age`,
-  upload to Object Storage (Hyderabad), keep 35 days. Restore drill once a quarter.
-- Keep offline copies of `secrets/signing_key.pem`, `secrets/oci/` and `control.env`.
+- Nightly at 02:00 IST, `vaqard-cp-backup.timer` runs `deploy/cp-backup.sh`: `pg_dump -Fc` of the control database,
+  encrypted with gpg AES-256 under `secrets/backup_key`, PUT to `vaqard-backups/cp/<time>.dump.gpg` through a
+  write-only pre-authenticated request stored in `secrets/backup_par_url`. Setup once: bucket `vaqard-backups`
+  (private, Standard), retention rule 35 days, lifecycle delete after 90 days, a pre-authenticated request on the
+  bucket with *Permit object writes* only, listing off, one-year expiry (calendar reminder). Run `cp-setup.sh` again:
+  it asks for the link (hidden) and installs the timer. Check: `systemctl list-timers vaqard-cp-backup.timer`,
+  `journalctl -u vaqard-cp-backup -n 5` ("billing backup cp/... uploaded"), run now: `systemctl start vaqard-cp-backup`.
+- Restore drill once a quarter, on any machine with Docker and gpg (nothing live is touched): download the newest
+  `cp/*.dump.gpg`, then `bash control-plane/deploy/cp-restore-drill.sh <file> <backup_key file>`; it prints row counts
+  and the time taken. Real restore: stop web and worker, `gpg -d` the file, `pg_restore --clean -d control`, start.
+- Keep offline copies of `secrets/signing_key.pem`, `secrets/backup_key`, `secrets/oci/` and `control.env`.
 - If the control plane is down: running company servers keep working; sleeping ones can't be woken until it is back;
   licences stay valid 14 days.
 
