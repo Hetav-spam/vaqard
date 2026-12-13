@@ -1,6 +1,6 @@
 # Launch checklist: everything before Kavach goes to a paying company
 
-<!-- doc-log:updated -->_Last updated 2026-12-13 05:22 IST. Dated history in the Log at the end._<!-- /doc-log:updated -->
+<!-- doc-log:updated -->_Last updated 2026-12-13 14:15 IST. Dated history in the Log at the end._<!-- /doc-log:updated -->
 
 Owner rule (from Invaq): every PR that creates something to do before production adds it here; tick an item only when
 it is done and verified. The finale (5 Dec) has its own list: [FINALE_CHECKLIST.md](FINALE_CHECKLIST.md).
@@ -130,8 +130,8 @@ Model (owner, 4 Dec): **one install per company**, priced for ≥ 50% profit aft
 - [x] ZAP full scan against a staging install (13 Dec 2026, temporary Oracle VM, demo data only): website
   83 URLs and API 167 endpoints signed out, 0 failures; signed-in API scan as HR: see the scan record
   ([security/ZAP_SCAN_2026-12-13.md](security/ZAP_SCAN_2026-12-13.md)). Warnings to close below
-- [ ] ZAP warnings: CSP still allows inline styles; add `Cross-Origin-Resource-Policy: same-origin`; drop the
-  `Via` header Caddy adds (proxy disclosure); 404 pages answer HTML for API paths
+- [x] ZAP warnings: `Cross-Origin-Resource-Policy: same-origin` on every answer, Caddy's `Via` header removed (13 Dec)
+- [ ] ZAP warning left: the page CSP still allows inline styles (`style-src 'unsafe-inline'`); move inline styles to classes
 - [ ] Permanent staging server (`staging.vaqard` A record) before the outside VAPT firm starts
 - [ ] External security test (VAPT) by an outside firm against staging (owner picks a CERT-In empanelled firm)
 
@@ -166,7 +166,8 @@ Model (owner, 4 Dec): **one install per company**, priced for ≥ 50% profit aft
 <!-- doc-log:start -->
 ## Log
 
-- 2026-12-13 05:22 IST · Docs: staging ZAP scan record, billing backup and link rotation done
+- 2026-12-13 14:15 IST · Security headers from the ZAP scan: CORP same-origin, no Via header
+- 2026-12-13 14:15 IST · Docs: staging ZAP scan record, billing backup and link rotation (#61)
 - 2026-12-13 04:17 IST · Billing server: nightly encrypted backup, crash reports fix, GlitchTip without Valkey (#60)
 - 2026-12-13 03:19 IST · Price band by the buyer's real country, as Invaq (#59)
 - 2026-12-13 02:31 IST · Search: permission check before the cache, bounded TTL, faster RAG under load (#58)

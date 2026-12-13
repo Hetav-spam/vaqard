@@ -1,6 +1,6 @@
 # Architecture
 
-<!-- doc-log:updated -->_Last updated 2026-12-13 04:17 IST. Dated history in the Log at the end._<!-- /doc-log:updated -->
+<!-- doc-log:updated -->_Last updated 2026-12-13 14:15 IST. Dated history in the Log at the end._<!-- /doc-log:updated -->
 
 Vaqard (formerly Kavach): one install per company, on that company's own server (ADR-0005). Decisions and their reasons
 are in [adr/](adr/README.md); the repo layout is in [MONOREPO_LAYOUT.md](MONOREPO_LAYOUT.md). Diagrams (flow, sequence,
@@ -77,6 +77,7 @@ are encrypted on the company server before upload. Still to come: [FUTURE_UPDATE
 <!-- doc-log:start -->
 ## Log
 
+- 2026-12-13 14:15 IST · Docs: staging ZAP scan record, billing backup and link rotation (#61)
 - 2026-12-13 04:17 IST · Billing server: nightly encrypted backup, crash reports fix, GlitchTip without Valkey (#60)
 - 2026-12-13 03:19 IST · Price band by the buyer's real country, as Invaq (#59)
 - 2026-12-13 02:31 IST · Search: permission check before the cache, bounded TTL, faster RAG under load (#58)

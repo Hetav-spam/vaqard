@@ -194,6 +194,7 @@ def test_security_headers(tmp_path):
     r = TestClient(create_app(_settings(tmp_path))).get("/api/health")
     assert r.headers["permissions-policy"].startswith("camera=()")
     assert r.headers["cross-origin-opener-policy"] == "same-origin" and r.headers["x-content-type-options"] == "nosniff"
+    assert r.headers["cross-origin-resource-policy"] == "same-origin"
 
 
 # ---- email sign-in codes -------------------------------------------------------------------------------------------
