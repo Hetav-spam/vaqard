@@ -1,6 +1,6 @@
 # Kavach pricing research (4 Dec 2026)
 
-<!-- doc-log:updated -->_Last updated 2026-12-13 14:15 IST. Dated history in the Log at the end._<!-- /doc-log:updated -->
+<!-- doc-log:updated -->_Last updated 2026-12-13 14:52 IST. Dated history in the Log at the end._<!-- /doc-log:updated -->
 
 > **Update, 4 Dec (owner decision): one install per company, at least 50% profit after that company's own server.**
 > Section 0 below replaces the shared-hosting assumption for this model. Sections 1 to 6 stay as the source of the
@@ -372,6 +372,7 @@ conversion and be ready to drop Starter to ₹29 (42% at 10 companies, 50 seats,
 <!-- doc-log:start -->
 ## Log
 
+- 2026-12-13 14:52 IST · Security headers from the ZAP scan: CORP, no Via (#62)
 - 2026-12-13 14:15 IST · Docs: staging ZAP scan record, billing backup and link rotation (#61)
 - 2026-12-13 04:17 IST · Billing server: nightly encrypted backup, crash reports fix, GlitchTip without Valkey (#60)
 - 2026-12-13 03:19 IST · Price band by the buyer's real country, as Invaq (#59)
