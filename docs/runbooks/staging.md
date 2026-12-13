@@ -1,6 +1,6 @@
 # Staging install
 
-<!-- doc-log:updated -->_Last updated 2026-12-13 05:22 IST. Dated history in the Log at the end._<!-- /doc-log:updated -->
+<!-- doc-log:updated -->_Last updated 2026-12-13 14:15 IST. Dated history in the Log at the end._<!-- /doc-log:updated -->
 
 A second, throwaway server that runs exactly what production runs, with fictional data, so a release, a restore
 drill or a security scan (ZAP full scan, the outside VAPT firm) never touches a real company.
@@ -37,6 +37,6 @@ Used 13 Dec 2026. A one-hour Oracle A1 VM (1 OCPU, 6 GB), same subnet as product
 <!-- doc-log:start -->
 ## Log
 
-- 2026-12-13 05:22 IST · Docs: staging ZAP scan record, billing backup and link rotation done
+- 2026-12-13 14:15 IST · Docs: staging ZAP scan record, billing backup and link rotation (#61)
 - 2026-12-07 03:52 IST · Close security and ops gaps: malware scan, off-server backups, restore drill, CI scans, staging
 <!-- /doc-log:end -->

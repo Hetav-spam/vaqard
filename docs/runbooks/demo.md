@@ -1,6 +1,6 @@
 # Demo runbook (finale, 5 Dec 2026)
 
-<!-- doc-log:updated -->_Last updated 2026-12-13 04:17 IST. Dated history in the Log at the end._<!-- /doc-log:updated -->
+<!-- doc-log:updated -->_Last updated 2026-12-13 14:15 IST. Dated history in the Log at the end._<!-- /doc-log:updated -->
 
 Pitch pack in the project folder (not in git): deck `kavach/Vaqard_NUC-09_2AM_Coders_v4.pptx`, pitch guide
 `kavach/Vaqard_Pitch_Guide.docx` (full demo script and judge Q&A), backup video `kavach/demo/Vaqard_demo_narrated.mp4`.
@@ -58,6 +58,7 @@ samples). Switching to a local model is one setting: `OLLAMA_URL=http://host.doc
 <!-- doc-log:start -->
 ## Log
 
+- 2026-12-13 14:15 IST · Docs: staging ZAP scan record, billing backup and link rotation (#61)
 - 2026-12-13 04:17 IST · Billing server: nightly encrypted backup, crash reports fix, GlitchTip without Valkey (#60)
 - 2026-12-13 03:19 IST · Price band by the buyer's real country, as Invaq (#59)
 - 2026-12-13 02:31 IST · Search: permission check before the cache, bounded TTL, faster RAG under load (#58)

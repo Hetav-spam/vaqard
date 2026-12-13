@@ -1,6 +1,6 @@
 # Pricing (current proposal)
 
-<!-- doc-log:updated -->_Last updated 2026-12-13 04:17 IST. Dated history in the Log at the end._<!-- /doc-log:updated -->
+<!-- doc-log:updated -->_Last updated 2026-12-13 14:15 IST. Dated history in the Log at the end._<!-- /doc-log:updated -->
 
 **Status: approved by the owner on 10 Dec 2026** (redesign: one rule for every plan; replaces the 6 Dec prices). Ex-GST.
 Target (owner, 10 Dec): **60–70% profit after every cost, fixed and variable, AI included.**
@@ -88,6 +88,7 @@ Update this page in the PR that changes any price, server size, AI model or cost
 <!-- doc-log:start -->
 ## Log
 
+- 2026-12-13 14:15 IST · Docs: staging ZAP scan record, billing backup and link rotation (#61)
 - 2026-12-13 04:17 IST · Billing server: nightly encrypted backup, crash reports fix, GlitchTip without Valkey (#60)
 - 2026-12-13 03:19 IST · Price band by the buyer's real country, as Invaq (#59)
 - 2026-12-10 12:44 IST · Country price bands as Invaq: A/B/C/D, USD outside India behind CP_INTERNATIONAL
