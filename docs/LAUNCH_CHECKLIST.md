@@ -130,8 +130,8 @@ Model (owner, 4 Dec): **one install per company**, priced for ≥ 50% profit aft
 - [x] ZAP full scan against a staging install (13 Dec 2026, temporary Oracle VM, demo data only): website
   83 URLs and API 167 endpoints signed out, 0 failures; signed-in API scan as HR: see the scan record
   ([security/ZAP_SCAN_2026-12-13.md](security/ZAP_SCAN_2026-12-13.md)). Warnings to close below
-- [ ] ZAP warnings: CSP still allows inline styles; add `Cross-Origin-Resource-Policy: same-origin`; drop the
-  `Via` header Caddy adds (proxy disclosure); 404 pages answer HTML for API paths
+- [x] ZAP warnings: `Cross-Origin-Resource-Policy: same-origin` on every answer, Caddy's `Via` header removed (13 Dec)
+- [ ] ZAP warning left: the page CSP still allows inline styles (`style-src 'unsafe-inline'`); move inline styles to classes
 - [ ] Permanent staging server (`staging.vaqard` A record) before the outside VAPT firm starts
 - [ ] External security test (VAPT) by an outside firm against staging (owner picks a CERT-In empanelled firm)
 

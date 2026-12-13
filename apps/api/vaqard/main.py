@@ -319,6 +319,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         resp.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
         resp.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()")
         resp.headers.setdefault("Cross-Origin-Opener-Policy", "same-origin")
+        # No other site may embed our files or API answers as no-cors loads; the native apps call the API with CORS.
+        resp.headers.setdefault("Cross-Origin-Resource-Policy", "same-origin")
         if request.url.path.startswith("/api/"):
             resp.headers.setdefault("Cache-Control", "no-store")
         if resp.headers.get("content-type", "").startswith("text/html"):  # files served from the vault set their own
