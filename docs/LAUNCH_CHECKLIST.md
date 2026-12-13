@@ -1,6 +1,6 @@
 # Launch checklist: everything before Kavach goes to a paying company
 
-<!-- doc-log:updated -->_Last updated 2026-12-13 14:15 IST. Dated history in the Log at the end._<!-- /doc-log:updated -->
+<!-- doc-log:updated -->_Last updated 2026-12-13 14:59 IST. Dated history in the Log at the end._<!-- /doc-log:updated -->
 
 Owner rule (from Invaq): every PR that creates something to do before production adds it here; tick an item only when
 it is done and verified. The finale (5 Dec) has its own list: [FINALE_CHECKLIST.md](FINALE_CHECKLIST.md).
@@ -19,7 +19,8 @@ Model (owner, 4 Dec): **one install per company**, priced for ≥ 50% profit aft
 - [ ] Turn on `email_invites` per install: set `VAQARD_PUBLIC_URL` (the install's https address) and SMTP
 - [x] Upload-request email (`email_invites`): the employee's active accounts with an email get the request and a link to Upload (`test_ops.py`)
 - [ ] Support inbox: create the Harkeswanen support and sales mailboxes, set `VAQARD_SUPPORT_EMAIL` / `VAQARD_SALES_EMAIL`, turn on `support` (every install) and `contact_sales` (the website install only)
-- [ ] GlitchTip: stand it up (production plan thread), create one project per install, set `VAQARD_SENTRY_DSN`, turn on `error_reports`; add an uptime monitor on `https://<install>/api/health/ready` (13 Dec: GlitchTip runs at errors.vaqard.vaquah.in; vaqard.vaquah.in reports to it, test event received; billing server reports too since 13 Dec 04:20 IST, test event sent; uptime monitor still open)
+- [ ] GlitchTip: stand it up (production plan thread), create one project per install, set `VAQARD_SENTRY_DSN`, turn on `error_reports`; add an uptime monitor on `https://<install>/api/health/ready` (13 Dec: GlitchTip runs at errors.vaqard.vaquah.in; vaqard.vaquah.in reports to it, test event received; billing server reports too since 13 Dec 04:20 IST, test event sent; uptime monitors on `vaqard.vaquah.in/api/health/ready` and `cp.vaqard.vaquah.in/healthz` every 60 s, both up; alerts need
+  a GlitchTip owner account and GlitchTip email settings)
 - [ ] Decide `analytics` (usage tracking) per customer and mention it in their DPA; `experiments` only on the website install
 - [ ] Data requests: legal review of the erasure wording and of which HR records must be kept despite a request (payroll, tax)
 - [ ] Merge the per-form caps in `quota.py` with PR 25's rate limiter once both are on main
@@ -128,7 +129,7 @@ Model (owner, 4 Dec): **one install per company**, priced for ≥ 50% profit aft
 - [x] Auto-deploy on (8 Dec): key bound on the server, test deploy of 38673a4 passed, site shows Vaqard
 - [x] Staging setup documented: `deploy/staging.env.example`, [runbooks/staging.md](runbooks/staging.md)
 - [x] ZAP full scan against a staging install (13 Dec 2026, temporary Oracle VM, demo data only): website
-  83 URLs and API 167 endpoints signed out, 0 failures; signed-in API scan as HR: see the scan record
+  83 URLs and API 167 endpoints signed out, and signed in as HR, 0 failures each; VM deleted after
   ([security/ZAP_SCAN_2026-12-13.md](security/ZAP_SCAN_2026-12-13.md)). Warnings to close below
 - [x] ZAP warnings: `Cross-Origin-Resource-Policy: same-origin` on every answer, Caddy's `Via` header removed (13 Dec)
 - [ ] ZAP warning left: the page CSP still allows inline styles (`style-src 'unsafe-inline'`); move inline styles to classes
@@ -166,7 +167,8 @@ Model (owner, 4 Dec): **one install per company**, priced for ≥ 50% profit aft
 <!-- doc-log:start -->
 ## Log
 
-- 2026-12-13 14:15 IST · Security headers from the ZAP scan: CORP same-origin, no Via header
+- 2026-12-13 14:59 IST · Docs: signed-in scan result, staging VM deleted, uptime monitors
+- 2026-12-13 14:52 IST · Security headers from the ZAP scan: CORP, no Via (#62)
 - 2026-12-13 14:15 IST · Docs: staging ZAP scan record, billing backup and link rotation (#61)
 - 2026-12-13 04:17 IST · Billing server: nightly encrypted backup, crash reports fix, GlitchTip without Valkey (#60)
 - 2026-12-13 03:19 IST · Price band by the buyer's real country, as Invaq (#59)

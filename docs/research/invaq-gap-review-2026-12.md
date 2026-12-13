@@ -1,6 +1,6 @@
 # Kavach vs Invaq: production gap review (4 Dec 2026)
 
-<!-- doc-log:updated -->_Last updated 2026-12-13 14:15 IST. Dated history in the Log at the end._<!-- /doc-log:updated -->
+<!-- doc-log:updated -->_Last updated 2026-12-13 14:52 IST. Dated history in the Log at the end._<!-- /doc-log:updated -->
 
 Owner feedback (4 Dec, 21:56 UTC): "We don't have to build a prototype, we need to build the actual production
 application" and "you haven't gone through Invaq's repo thoroughly". This file compares Kavach with the Invaq repo
@@ -52,6 +52,7 @@ Invaq encrypts fields; Kavach encrypts whole files. Both stay.
 <!-- doc-log:start -->
 ## Log
 
+- 2026-12-13 14:52 IST · Security headers from the ZAP scan: CORP, no Via (#62)
 - 2026-12-13 14:15 IST · Docs: staging ZAP scan record, billing backup and link rotation (#61)
 - 2026-12-13 04:17 IST · Billing server: nightly encrypted backup, crash reports fix, GlitchTip without Valkey (#60)
 - 2026-12-13 03:19 IST · Price band by the buyer's real country, as Invaq (#59)

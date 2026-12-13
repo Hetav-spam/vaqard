@@ -1,6 +1,6 @@
 # Master prompt (owner's brief)
 
-<!-- doc-log:updated -->_Last updated 2026-12-13 14:15 IST. Dated history in the Log at the end._<!-- /doc-log:updated -->
+<!-- doc-log:updated -->_Last updated 2026-12-13 14:52 IST. Dated history in the Log at the end._<!-- /doc-log:updated -->
 
 **Update 6 Dec 2026 (owner):** Kavach is now a commercial product of **Harkeswanen**, no longer the 2AM Coders hackathon entry.
 
@@ -28,6 +28,7 @@ Source: team dashboard + submitted deck (`Kavach_NUC-09_2AM_Coders.pdf`) + IMS f
 <!-- doc-log:start -->
 ## Log
 
+- 2026-12-13 14:52 IST · Security headers from the ZAP scan: CORP, no Via (#62)
 - 2026-12-13 14:15 IST · Docs: staging ZAP scan record, billing backup and link rotation (#61)
 - 2026-12-13 04:17 IST · Billing server: nightly encrypted backup, crash reports fix, GlitchTip without Valkey (#60)
 - 2026-12-13 03:19 IST · Price band by the buyer's real country, as Invaq (#59)
