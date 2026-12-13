@@ -575,7 +575,7 @@ encrypted backups. It never holds documents, OCR text or keys. Runbook: [docs/ru
 ```bash
 # API (Python 3.12+, Tesseract: brew install tesseract / apt install tesseract-ocr)
 
-<!-- doc-log:updated -->_Last updated 2026-12-13 03:19 IST. Dated history in the Log at the end._<!-- /doc-log:updated -->
+<!-- doc-log:updated -->_Last updated 2026-12-13 04:17 IST. Dated history in the Log at the end._<!-- /doc-log:updated -->
 
 cd apps/api && python3 -m venv .venv && . .venv/bin/activate && pip install -r requirements-dev.txt
 python scripts/init_secrets.py && uvicorn vaqard.asgi:app --reload --port 8000
@@ -625,6 +625,7 @@ fictional.
 <!-- doc-log:start -->
 ## Log
 
+- 2026-12-13 04:17 IST · Billing server: nightly encrypted backup, crash reports fix, GlitchTip without Valkey (#60)
 - 2026-12-13 03:19 IST · Price band by the buyer's real country, as Invaq (#59)
 - 2026-12-13 02:31 IST · Search: permission check before the cache, bounded TTL, faster RAG under load (#58)
 - 2026-12-07 03:35 IST · Docs: time-stamp every md, production-readiness audit, next features

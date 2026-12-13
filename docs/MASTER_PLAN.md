@@ -1,6 +1,6 @@
 # Master plan
 
-<!-- doc-log:updated -->_Last updated 2026-12-13 03:19 IST. Dated history in the Log at the end._<!-- /doc-log:updated -->
+<!-- doc-log:updated -->_Last updated 2026-12-13 05:22 IST. Dated history in the Log at the end._<!-- /doc-log:updated -->
 
 Living plan. **Update after every change**: task added, started, finished, decision made.
 Brief: [MASTER_PROMPT.md](MASTER_PROMPT.md) · Log: [chat-log.md](chat-log.md) · Checklist: [FINALE_CHECKLIST.md](FINALE_CHECKLIST.md)
@@ -86,6 +86,7 @@ _Last updated: 6 Dec 2026, control plane AutoPay + nightly backups_
 | 8.17 | Pricing redesign (Harsh, 10 Dec): one rule for every plan, base price for the first employees + a price per extra employee, non-overlapping ranges, yearly 10–18% off; 60–70% profit after fixed and variable costs from ~30 customers (`docs/PRICING.md`, costing script) | Billing thread | ✅ PR |
 | 8.18 | Country price bands as Invaq (Harsh, 10 Dec): A/B/C/D, India in ₹, everyone else in USD (India price ÷ 88 × 2.5 / 1.75 / 1.25 / 1.0); website region picker; control plane stores country/currency, USD orders and invoices behind `CP_INTERNATIONAL` (off until Razorpay international) | Billing thread | ✅ PR |
 | 8.19 | Price band by the buyer's real country, as Invaq (Harsh, 13 Dec): pricier band of company country and IP country (local IP database), band stored per company, website region from the billing server, no picker | Billing thread | ✅ PR |
+| 8.20 | Go-live safety nets (Harsh, 13 Dec "go ahead"): nightly encrypted backups of the app and the billing server to Object Storage with restore drills, GlitchTip error reports on both, ZAP scan of a temporary staging install | Lead | ✅ PR 60 + scan record |
 | 8.1 | Feature #11: native apps (Capacitor: Android, iOS, iPadOS; Tauri: Windows, macOS, Linux) with screenshot protection per platform; `screen_protect` flag: browser blur/print block, capture-attempt audit, admin "Where documents open"; CI builds all apps (`docs/runbooks/native-apps.md`) | Native apps thread | ✅ PR; Play release + device tests waiting (LAUNCH_CHECKLIST §6) |
 
 ## Decisions
@@ -141,6 +142,8 @@ _Last updated: 6 Dec 2026, control plane AutoPay + nightly backups_
 <!-- doc-log:start -->
 ## Log
 
+- 2026-12-13 05:22 IST · Docs: staging ZAP scan record, billing backup and link rotation done
+- 2026-12-13 04:17 IST · Billing server: nightly encrypted backup, crash reports fix, GlitchTip without Valkey (#60)
 - 2026-12-13 03:19 IST · Price band by the buyer's real country, as Invaq (#59)
 - 2026-12-13 02:31 IST · Search: permission check before the cache, bounded TTL, faster RAG under load (#58)
 - 2026-12-10 12:44 IST · Country price bands as Invaq: A/B/C/D, USD outside India behind CP_INTERNATIONAL
