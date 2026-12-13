@@ -19,7 +19,8 @@ Model (owner, 4 Dec): **one install per company**, priced for ≥ 50% profit aft
 - [ ] Turn on `email_invites` per install: set `VAQARD_PUBLIC_URL` (the install's https address) and SMTP
 - [x] Upload-request email (`email_invites`): the employee's active accounts with an email get the request and a link to Upload (`test_ops.py`)
 - [ ] Support inbox: create the Harkeswanen support and sales mailboxes, set `VAQARD_SUPPORT_EMAIL` / `VAQARD_SALES_EMAIL`, turn on `support` (every install) and `contact_sales` (the website install only)
-- [ ] GlitchTip: stand it up (production plan thread), create one project per install, set `VAQARD_SENTRY_DSN`, turn on `error_reports`; add an uptime monitor on `https://<install>/api/health/ready` (13 Dec: GlitchTip runs at errors.vaqard.vaquah.in; vaqard.vaquah.in reports to it, test event received; billing server reports too since 13 Dec 04:20 IST, test event sent; uptime monitor still open)
+- [ ] GlitchTip: stand it up (production plan thread), create one project per install, set `VAQARD_SENTRY_DSN`, turn on `error_reports`; add an uptime monitor on `https://<install>/api/health/ready` (13 Dec: GlitchTip runs at errors.vaqard.vaquah.in; vaqard.vaquah.in reports to it, test event received; billing server reports too since 13 Dec 04:20 IST, test event sent; uptime monitors on `vaqard.vaquah.in/api/health/ready` and `cp.vaqard.vaquah.in/healthz` every 60 s, both up; alerts need
+  a GlitchTip owner account and GlitchTip email settings)
 - [ ] Decide `analytics` (usage tracking) per customer and mention it in their DPA; `experiments` only on the website install
 - [ ] Data requests: legal review of the erasure wording and of which HR records must be kept despite a request (payroll, tax)
 - [ ] Merge the per-form caps in `quota.py` with PR 25's rate limiter once both are on main
@@ -128,7 +129,7 @@ Model (owner, 4 Dec): **one install per company**, priced for ≥ 50% profit aft
 - [x] Auto-deploy on (8 Dec): key bound on the server, test deploy of 38673a4 passed, site shows Vaqard
 - [x] Staging setup documented: `deploy/staging.env.example`, [runbooks/staging.md](runbooks/staging.md)
 - [x] ZAP full scan against a staging install (13 Dec 2026, temporary Oracle VM, demo data only): website
-  83 URLs and API 167 endpoints signed out, 0 failures; signed-in API scan as HR: see the scan record
+  83 URLs and API 167 endpoints signed out, and signed in as HR, 0 failures each; VM deleted after
   ([security/ZAP_SCAN_2026-12-13.md](security/ZAP_SCAN_2026-12-13.md)). Warnings to close below
 - [x] ZAP warnings: `Cross-Origin-Resource-Policy: same-origin` on every answer, Caddy's `Via` header removed (13 Dec)
 - [ ] ZAP warning left: the page CSP still allows inline styles (`style-src 'unsafe-inline'`); move inline styles to classes
