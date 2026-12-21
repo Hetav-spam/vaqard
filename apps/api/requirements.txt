@@ -1,17 +1,17 @@
-fastapi==0.165.2
-uvicorn[standard]==0.55.0
-python-multipart==0.0.34
+fastapi==0.168.3
+uvicorn[standard]==0.58.0
+python-multipart==0.0.37
 cryptography==51.0.1
 pyjwt==2.15.1
 argon2-cffi==25.1.0
-pymupdf==2.2
+pymupdf==2.3
 pillow==13.0.0
 python-docx==1.2.0
 openpyxl==3.1.5  # audit log export to Excel
 httpx==0.29.0
-redis==8.2.0  # VAQARD_REDIS_URL: the RAG cache in the install's own Redis container
+redis==8.2.1  # VAQARD_REDIS_URL: the RAG cache in the install's own Redis container
 segno==1.6.6  # QR code for two-factor enrolment (pure Python)
 opentelemetry-api>=1.46.1  # fastapi 0.165 telemetry needs the 1.46.1 logs API
-haystack-ai==3.5.0  # VAQARD_FEATURES=rag_search only (load-aware RAG path); telemetry disabled in rag.py
-sentry-sdk==3.0.2  # VAQARD_FEATURES=error_reports: crash reports to a self-hosted GlitchTip (Sentry protocol)
+haystack-ai==3.6.0  # VAQARD_FEATURES=rag_search only (load-aware RAG path); telemetry disabled in rag.py
+sentry-sdk==3.1.0  # VAQARD_FEATURES=error_reports: crash reports to a self-hosted GlitchTip (Sentry protocol)
 numpy==2.5.5  # leak tracer: pixel trace code (VAQARD_FEATURES=leak_tracer)
